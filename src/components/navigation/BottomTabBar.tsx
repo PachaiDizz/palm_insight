@@ -4,21 +4,23 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion, useReducedMotion } from "framer-motion";
 import { Home, Sprout, Users, BarChart3, ClipboardList } from "lucide-react";
+import { useI18n } from "@/lib/i18n";
 
 // Five primary destinations — the sweet spot for a bottom bar on ~375px
 // devices (iPhone 11 Pro ~= 375x812). Map lives in the mobile header so the
 // bar stays breathable instead of cramming six items into the same width.
 const tabs = [
-  { label: "Home", href: "/dashboard", icon: Home },
-  { label: "Blocks", href: "/plantations", icon: Sprout },
-  { label: "Teams", href: "/team", icon: Users },
-  { label: "Entries", href: "/daily-entries", icon: ClipboardList },
-  { label: "Reports", href: "/reports", icon: BarChart3 },
-];
+  { key: "nav.dashboard", href: "/dashboard", icon: Home },
+  { key: "nav.plantations", href: "/plantations", icon: Sprout },
+  { key: "nav.teams", href: "/team", icon: Users },
+  { key: "nav.entries", href: "/daily-entries", icon: ClipboardList },
+  { key: "nav.reports", href: "/reports", icon: BarChart3 },
+] as const;
 
 export default function BottomTabBar() {
   const pathname = usePathname();
   const reduceMotion = useReducedMotion();
+  const { t } = useI18n();
 
   return (
     <nav
@@ -37,12 +39,13 @@ export default function BottomTabBar() {
     >
       {tabs.map((tab) => {
         const isActive = pathname === tab.href || pathname.startsWith(tab.href + "/");
+        const label = t(tab.key);
         return (
           <Link
             key={tab.href}
             href={tab.href}
             className="flex-1 flex flex-col items-center justify-center gap-1 relative min-h-[48px]"
-            aria-label={tab.label}
+            aria-label={label}
             aria-current={isActive ? "page" : undefined}
           >
             {isActive && (
@@ -77,7 +80,7 @@ export default function BottomTabBar() {
                 color: isActive ? "var(--accent-primary)" : "var(--icon-inactive)",
               }}
             >
-              {tab.label}
+              {label}
             </span>
           </Link>
         );

@@ -6,9 +6,8 @@ import {
   PlantationSchema,
   TeamLeaderSchema,
   DailyEntrySchema,
-  DailyEntryWithRelationsSchema,
 } from "./schemas";
-import type { Plantation, TeamLeader, DailyEntry, DailyEntryWithRelations } from "@/types";
+import type { Plantation, TeamLeader, DailyEntry } from "@/types";
 
 export async function fetchPlantations(userId: string): Promise<Plantation[]> {
   const { data } = await supabase
@@ -185,34 +184,6 @@ export function useDashboardMonthEntries(
     staleTime: 30_000,
     // Keep the current month's data visible while the next month loads,
     // so month navigation never flashes an empty grid.
-    placeholderData: (previousData) => previousData,
-  });
-}
-
-export function useDashboardRecentEntries(
-  userId: string | undefined,
-  plantationId: string | null | undefined,
-  year: number,
-  month: number
-) {
-  const { startDate, endDate } = getMonthRange(year, month);
-  return useQuery({
-    queryKey: ["dashboardRecentEntries", userId, plantationId ?? "all", year, month],
-    queryFn: async () => {
-      let query = supabase
-        .from("daily_entries")
-        .select("*, team_leaders(name), plantations(block)")
-        .eq("user_id", userId)
-        .gte("date", startDate)
-        .lte("date", endDate)
-        .order("date", { ascending: false })
-        .limit(10);
-      if (plantationId) query = query.eq("plantation_id", plantationId);
-      const { data } = await query;
-      return DailyEntryWithRelationsSchema.array().parse(data ?? []);
-    },
-    enabled: !!userId,
-    staleTime: 30_000,
     placeholderData: (previousData) => previousData,
   });
 }

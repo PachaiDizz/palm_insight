@@ -8,6 +8,7 @@ import PageTransition from "@/components/PageTransition";
 import NotificationBell from "@/components/notifications/NotificationBell";
 import NotificationPanel from "@/components/notifications/NotificationPanel";
 import { useNotifications } from "@/components/notifications/useNotifications";
+import LanguageToggle from "@/components/ui/LanguageToggle";
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const [panelOpen, setPanelOpen] = useState(false);
@@ -40,6 +41,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             <span className="text-sm font-bold text-theme truncate">PalmInsight</span>
           </div>
           <div className="flex items-center gap-1">
+            <LanguageToggle compact />
             <Link
               href="/map"
               aria-label="Open map"

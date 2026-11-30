@@ -6,13 +6,12 @@ import {
   usePlantations,
   usePlantationTeamLeaders,
   useDashboardMonthEntries,
-  useDashboardRecentEntries,
   useTodayPulse,
 } from "@/lib/queries";
 import { toLocalDateKey } from "@/lib/date";
 import DashboardLayout from "@/components/DashboardLayout";
 import Link from "next/link";
-import { Users, ChevronDown, ChevronLeft, ChevronRight, MapPin, Truck, AlertCircle, BarChart3, Sprout, ClipboardList, Tractor, Clock, TrendingUp, Plus, ArrowRight } from "lucide-react";
+import { Users, ChevronDown, ChevronLeft, ChevronRight, MapPin, Truck, AlertCircle, BarChart3, Sprout, Tractor, Clock, TrendingUp, Plus, ArrowRight } from "lucide-react";
 import { Plantation, TodayStats } from "@/types";
 import { lazy, Suspense } from "react";
 const MonthlyTrendChart = lazy(() => import("@/components/dashboard/MonthlyTrendChart"));
@@ -20,7 +19,6 @@ import OtherWorksCard from "@/components/dashboard/OtherWorksCard";
 import { DashboardSkeleton } from "@/components/ui/Skeleton";
 import { FadeIn } from "@/components/ui/Skeleton";
 import StatCard from "@/components/ui/StatCard";
-import Badge from "@/components/ui/Badge";
 import GuidedTour from "@/components/GuidedTour";
 import { useI18n, type TranslationKey } from "@/lib/i18n";
 import { MONTH_NAMES } from "@/lib/date";
@@ -101,9 +99,6 @@ export default function DashboardPage() {
     user?.id, activePlantationId, selectedYear, selectedMonth
   );
   const { data: teamLeaders = [] } = usePlantationTeamLeaders(user?.id, activePlantationId);
-  const { data: recentEntries = [] } = useDashboardRecentEntries(
-    user?.id, activePlantationId, selectedYear, selectedMonth
-  );
   const { data: todayEntries = [] } = useTodayPulse(user?.id, activePlantationId);
 
   const monthlyStats = useMemo<TodayStats>(() => {
@@ -508,54 +503,6 @@ export default function DashboardPage() {
                 </div>
                 <div className="text-xs font-medium px-3 py-1.5 rounded-lg" style={{ backgroundColor: "var(--accent-primary-light)", color: "var(--accent-primary)" }}>{t("dashboard.open")}</div>
               </Link>
-            </div>
-          </div>
-
-          {/* Recent Entries */}
-          <div className="mb-4 sm:mb-6">
-            <div className="flex items-center gap-2 mb-3 sm:mb-4">
-              <ClipboardList className="w-5 h-5" style={{ color: "var(--accent-primary)" }} />
-              <h2 className="section-heading text-base sm:text-lg text-theme">{t("dashboard.recentEntries")} — {MONTH_NAMES[selectedMonth]} {selectedYear}</h2>
-            </div>
-            <div className="card-glow rounded-2xl overflow-hidden bg-[var(--bg-card)]">
-              {recentEntries.length === 0 ? (
-                <div className="p-6 sm:p-8 text-center">
-                  <ClipboardList className="w-10 h-10 mx-auto mb-3" style={{ color: "var(--text-muted)" }} />
-                  <p className="text-xs sm:text-sm" style={{ color: "var(--text-muted)" }}>{t("dashboard.noEntriesMonth", { month: MONTH_NAMES[selectedMonth], year: selectedYear })}</p>
-                </div>
-              ) : (
-                <div className="divide-y border-[var(--border-subtle)]">
-                  {recentEntries.map((e) => {
-                    const leader = e.team_leaders;
-                    const plantation = e.plantations;
-                    const isWork = e.work_status === "work";
-                    return (
-                      <div key={e.id} className="flex items-center justify-between px-3 sm:px-5 py-2.5 sm:py-3.5 hover:bg-[var(--hover-subtle)] transition-colors">
-                        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-                          <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center shrink-0" style={{ backgroundColor: isWork ? "var(--status-work-bg)" : "var(--status-no-work-bg)" }}>
-                            <Users className="w-3.5 h-3.5 sm:w-4 sm:h-4" style={{ color: isWork ? "var(--status-work)" : "var(--status-no-work)" }} />
-                          </div>
-                          <div className="min-w-0">
-                            <div className="text-xs sm:text-sm font-medium text-theme truncate">{leader?.name || "Unknown"}</div>
-                            <div className="text-[10px] sm:text-xs" style={{ color: "var(--text-muted)" }}>{plantation ? `Block ${plantation.block}` : "-"} &middot; {e.date}</div>
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-2 sm:gap-3 shrink-0 ml-2">
-                          <div className="text-right hidden sm:block">
-                            <div className="text-sm font-medium text-theme">{(e.bunches ?? 0).toLocaleString("en-MY")} <span className="text-xs font-normal" style={{ color: "var(--text-muted)" }}>bunches</span></div>
-                            <div className="text-xs" style={{ color: "var(--text-secondary)" }}>{e.tons != null ? Number(e.tons).toFixed(2) : "0.00"} ton</div>
-                          </div>
-                          <div className="text-right sm:hidden">
-                            <div className="text-xs font-medium text-theme">{(e.bunches ?? 0).toLocaleString("en-MY")}</div>
-                            <div className="text-[10px]" style={{ color: "var(--text-muted)" }}>{e.tons != null ? Number(e.tons).toFixed(2) : "0.00"}t</div>
-                          </div>
-                          <Badge status={isWork ? "work" : "no-work"} size="sm" />
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
             </div>
           </div>
         </div>

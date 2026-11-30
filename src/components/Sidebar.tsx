@@ -10,6 +10,7 @@ import NotificationBell from "@/components/notifications/NotificationBell";
 import NotificationPanel from "@/components/notifications/NotificationPanel";
 import type { Notification } from "@/types";
 import { useI18n } from "@/lib/i18n";
+import LanguageToggle from "@/components/ui/LanguageToggle";
 
 interface SidebarProps {
   onMobileClose: () => void;
@@ -49,25 +50,30 @@ export default function Sidebar({ onMobileClose, notifications, unreadCount, onM
       style={{ borderColor: "var(--border-default)" }}
     >
       {/* Logo */}
-      <div className="flex items-center justify-between gap-3 px-5 py-5 border-b overflow-visible" style={{ borderColor: "var(--border-default)" }}>
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 bg-accent-gradient-br">
-            <TreePalm className="w-5 h-5 text-[var(--text-on-accent)]" />
+      <div className="flex flex-col gap-3 px-3 py-4 border-b overflow-visible" style={{ borderColor: "var(--border-default)" }}>
+        <div className="flex items-center justify-between gap-2 px-2">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 bg-accent-gradient-br">
+              <TreePalm className="w-5 h-5 text-[var(--text-on-accent)]" />
+            </div>
+            {!collapsed && <span className="font-bold text-lg text-theme tracking-tight truncate">PalmInsight</span>}
           </div>
-          {!collapsed && <span className="font-bold text-lg text-theme tracking-tight truncate">PalmInsight</span>}
+          <div className="relative shrink-0">
+            <NotificationBell unreadCount={unreadCount} onClick={() => setPanelOpen(!panelOpen)} />
+            {panelOpen && (
+              <NotificationPanel
+                notifications={notifications}
+                unreadCount={unreadCount}
+                onMarkAsRead={onMarkAsRead}
+                onMarkAllAsRead={onMarkAllAsRead}
+                onDismiss={onDismiss}
+                onClose={() => setPanelOpen(false)}
+              />
+            )}
+          </div>
         </div>
-        <div className="relative shrink-0">
-          <NotificationBell unreadCount={unreadCount} onClick={() => setPanelOpen(!panelOpen)} />
-          {panelOpen && (
-            <NotificationPanel
-              notifications={notifications}
-              unreadCount={unreadCount}
-              onMarkAsRead={onMarkAsRead}
-              onMarkAllAsRead={onMarkAllAsRead}
-              onDismiss={onDismiss}
-              onClose={() => setPanelOpen(false)}
-            />
-          )}
+        <div className="flex justify-center">
+          <LanguageToggle compact={collapsed} />
         </div>
       </div>
 
