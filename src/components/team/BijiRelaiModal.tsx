@@ -207,10 +207,10 @@ export default function BijiRelaiModal({
               <thead>
                 <tr className="border-b" style={{ borderColor: "var(--border-default)" }}>
                   <th className="text-center px-3 py-2.5 text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>#</th>
-                  <th className="text-left px-3 py-2.5 text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>Date</th>
-                  <th className="text-right px-3 py-2.5 text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>Tons</th>
+                  <th className="text-left px-3 py-2.5 text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>{t("common.date")}</th>
+                  <th className="text-right px-3 py-2.5 text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>{t("common.tons")}</th>
                   <th className="text-right px-3 py-2.5 text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>{t("bijiRelai.cumulative")}</th>
-                  <th className="text-center px-3 py-2.5 text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>Actions</th>
+                  <th className="text-center px-3 py-2.5 text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>{t("common.actions")}</th>
                 </tr>
               </thead>
               <tbody>

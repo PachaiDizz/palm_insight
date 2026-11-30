@@ -40,7 +40,7 @@ export default function AddLeaderModal({
           </div>
         )}
         <div>
-          <label htmlFor="leader-name" className="sr-only">Name</label>
+          <label htmlFor="leader-name" className="sr-only">{t("team.name")}</label>
           <input
             id="leader-name"
             placeholder="Name"

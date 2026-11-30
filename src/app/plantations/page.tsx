@@ -184,7 +184,7 @@ export default function PlantationsPage() {
         {loading && (
           <FadeIn>
             <div className="mb-4">
-              <PageHeader title={t("plantations.title")} subtitle="Loading..." action={null} />
+              <PageHeader title={t("plantations.title")} subtitle={t("common.loading")} action={null} />
             </div>
             <div className="space-y-3">
               {[1,2,3].map(i => <PlantationCardSkeleton key={i} />)}
@@ -231,7 +231,7 @@ export default function PlantationsPage() {
                               <div className="text-xs sm:text-sm font-medium text-theme">{p.peringkat || "-"}</div>
                             </div>
                             <div>
-                              <div className="text-[10px] sm:text-xs mb-0.5" style={{ color: "var(--text-muted)" }}>Block</div>
+                              <div className="text-[10px] sm:text-xs mb-0.5" style={{ color: "var(--text-muted)" }}>{t("common.block")}</div>
                               <div className="text-xs sm:text-sm font-medium text-theme">{p.block || "-"}</div>
                             </div>
                           </div>
@@ -304,10 +304,10 @@ export default function PlantationsPage() {
         {showModal && (
           <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60">
             <div className="card-glow rounded-t-2xl sm:rounded-2xl p-5 sm:p-6 w-full max-w-2xl mx-0 sm:mx-4 max-h-[85vh] sm:max-h-[90vh] overflow-y-auto" style={{ backgroundColor: "var(--bg-card)" }}>
-              <h2 className="section-heading text-lg sm:text-xl text-theme mb-4 sm:mb-5">{editing ? "Edit" : "Add"} Plantation</h2>
+              <h2 className="section-heading text-lg sm:text-xl text-theme mb-4 sm:mb-5">{editing ? t("plantations.editPlantation") : t("plantations.addPlantation")}</h2>
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
-                  <div className="text-xs font-semibold uppercase tracking-wider mb-2" style={{ color: "rgba(245,158,11,0.7)" }}>Basic Information</div>
+                  <div className="text-xs font-semibold uppercase tracking-wider mb-2" style={{ color: "rgba(245,158,11,0.7)" }}>{t("plantations.basicInformation")}</div>
                   <div className="grid grid-cols-3 gap-2 sm:gap-3">
                     <div>
                       <input placeholder="Rancangan" aria-label="Rancangan" className="w-full px-3 sm:px-4 py-2.5 rounded-xl text-sm text-theme outline-none border placeholder:opacity-40" style={{ backgroundColor: "var(--bg-base)", borderColor: fieldErrors.rancangan ? "var(--accent-red)" : "rgba(245,158,11,0.12)" }} value={formData.rancangan} onChange={(e) => { setFormData({ ...formData, rancangan: e.target.value }); if (fieldErrors.rancangan) setFieldErrors((p) => ({ ...p, rancangan: "" })); }} />
@@ -318,13 +318,13 @@ export default function PlantationsPage() {
                       {fieldErrors.peringkat && <p className="text-xs mt-1" style={{ color: "var(--accent-red)" }}>{fieldErrors.peringkat}</p>}
                     </div>
                     <div>
-                      <input type="number" min="0" placeholder="Block" aria-label="Block" className="w-full px-3 sm:px-4 py-2.5 rounded-xl text-sm text-theme outline-none border placeholder:opacity-40" style={{ backgroundColor: "var(--bg-base)", borderColor: fieldErrors.block ? "var(--accent-red)" : "rgba(245,158,11,0.12)" }} value={formData.block} onChange={(e) => { setFormData({ ...formData, block: e.target.value }); if (fieldErrors.block) setFieldErrors((p) => ({ ...p, block: "" })); }} />
+                      <input type="number" min="0" placeholder={t("common.block")} aria-label={t("common.block")} className="w-full px-3 sm:px-4 py-2.5 rounded-xl text-sm text-theme outline-none border placeholder:opacity-40" style={{ backgroundColor: "var(--bg-base)", borderColor: fieldErrors.block ? "var(--accent-red)" : "rgba(245,158,11,0.12)" }} value={formData.block} onChange={(e) => { setFormData({ ...formData, block: e.target.value }); if (fieldErrors.block) setFieldErrors((p) => ({ ...p, block: "" })); }} />
                       {fieldErrors.block && <p className="text-xs mt-1" style={{ color: "var(--accent-red)" }}>{fieldErrors.block}</p>}
                     </div>
                   </div>
                 </div>
                 <div>
-                  <div className="text-xs font-semibold uppercase tracking-wider mb-2" style={{ color: "rgba(245,158,11,0.7)" }}>Management Details</div>
+                  <div className="text-xs font-semibold uppercase tracking-wider mb-2" style={{ color: "rgba(245,158,11,0.7)" }}>{t("plantations.managementDetails")}</div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
                     {["ketua_block", "biro_ladang", "penyelia", "mandor"].map((field) => (
                       <div key={field}>
@@ -335,8 +335,8 @@ export default function PlantationsPage() {
                   </div>
                 </div>
                 <div>
-                  <div className="text-xs font-semibold uppercase tracking-wider mb-2" style={{ color: "rgba(245,158,11,0.7)" }}>Area Information</div>
-                  <input type="number" step="0.01" min="0" placeholder="Area (hectare)" aria-label="Area in hectares" className="w-full px-3 sm:px-4 py-2.5 rounded-xl text-sm text-theme outline-none border placeholder:opacity-40" style={{ backgroundColor: "var(--bg-base)", borderColor: fieldErrors.area_hectare ? "var(--accent-red)" : "rgba(245,158,11,0.12)" }} value={formData.area_hectare} onChange={(e) => { setFormData({ ...formData, area_hectare: e.target.value }); if (fieldErrors.area_hectare) setFieldErrors((p) => ({ ...p, area_hectare: "" })); }} />
+                  <div className="text-xs font-semibold uppercase tracking-wider mb-2" style={{ color: "rgba(245,158,11,0.7)" }}>{t("plantations.areaInformation")}</div>
+                  <input type="number" step="0.01" min="0" placeholder={t("plantations.area")} aria-label={t("plantations.area")} className="w-full px-3 sm:px-4 py-2.5 rounded-xl text-sm text-theme outline-none border placeholder:opacity-40" style={{ backgroundColor: "var(--bg-base)", borderColor: fieldErrors.area_hectare ? "var(--accent-red)" : "rgba(245,158,11,0.12)" }} value={formData.area_hectare} onChange={(e) => { setFormData({ ...formData, area_hectare: e.target.value }); if (fieldErrors.area_hectare) setFieldErrors((p) => ({ ...p, area_hectare: "" })); }} />
                   {fieldErrors.area_hectare && <p className="text-xs mt-1" style={{ color: "var(--accent-red)" }}>{fieldErrors.area_hectare}</p>}
                 </div>
 
@@ -360,8 +360,8 @@ export default function PlantationsPage() {
                       </div>
                     )}
                     <div className="flex flex-col sm:flex-row gap-2">
-                      <input placeholder="Leader name" aria-label="Leader name" className="flex-1 px-3 sm:px-4 py-2.5 rounded-xl text-sm text-theme outline-none border placeholder:opacity-40" style={{ backgroundColor: "var(--bg-base)", borderColor: "var(--border-default)" }} value={newLeaderName} onChange={(e) => setNewLeaderName(e.target.value)} />
-                      <input placeholder="Phone (optional)" aria-label="Phone number" className="w-full sm:w-36 px-3 sm:px-4 py-2.5 rounded-xl text-sm text-theme outline-none border placeholder:opacity-40" style={{ backgroundColor: "var(--bg-base)", borderColor: "var(--border-default)" }} value={newLeaderPhone} onChange={(e) => setNewLeaderPhone(e.target.value)} />
+                      <input placeholder={t("plantations.leaderName")} aria-label={t("plantations.leaderName")} className="flex-1 px-3 sm:px-4 py-2.5 rounded-xl text-sm text-theme outline-none border placeholder:opacity-40" style={{ backgroundColor: "var(--bg-base)", borderColor: "var(--border-default)" }} value={newLeaderName} onChange={(e) => setNewLeaderName(e.target.value)} />
+                      <input placeholder={t("team.phone")} aria-label={t("team.phone")} className="w-full sm:w-36 px-3 sm:px-4 py-2.5 rounded-xl text-sm text-theme outline-none border placeholder:opacity-40" style={{ backgroundColor: "var(--bg-base)", borderColor: "var(--border-default)" }} value={newLeaderPhone} onChange={(e) => setNewLeaderPhone(e.target.value)} />
                       <button type="button" onClick={addLeader} className="px-4 py-2.5 rounded-xl text-sm font-medium min-h-[44px]" style={{ backgroundColor: "var(--accent-subtle)", color: "var(--accent-primary)" }}>{t("plantations.add")}</button>
                     </div>
                     {leaders.length === 0 && <p className="text-xs mt-2" style={{ color: "var(--text-muted)" }}>{t("plantations.atLeastOneLeader")}</p>}

@@ -190,12 +190,10 @@ export default function DashboardPage() {
             </div>
 
             <h1 className="page-title text-2xl mb-2" style={{ color: "var(--text-primary)" }}>
-              Welcome to PalmInsight
+              {t("dashboard.welcomeTitle")}
             </h1>
             <p className="text-sm leading-relaxed mb-8" style={{ color: "var(--text-secondary)" }}>
-              Let&apos;s get your plantation set up. You haven&apos;t added any plantation yet.
-              Start by registering your first plantation block, then add your team
-              leaders to begin tracking productivity.
+              {t("dashboard.welcomeBody")}
             </p>
 
             <Link
@@ -204,7 +202,7 @@ export default function DashboardPage() {
               style={{ backgroundColor: "var(--accent-primary)", color: "var(--text-on-accent)" }}
             >
               <Plus className="w-4 h-4" />
-              Add Your First Plantation
+              {t("dashboard.addFirstPlantation")}
             </Link>
           </div>
         </div>
@@ -227,7 +225,7 @@ export default function DashboardPage() {
               <div>
                 <div className="flex items-center gap-2 mb-2">
                   <span className="px-2.5 py-1 rounded-full text-xs font-medium" style={{ backgroundColor: "var(--accent-primary-light)", color: "var(--accent-primary)" }}>
-                    Palm Plantation Manager
+                    {t("dashboard.roleBadge")}
                   </span>
                 </div>
                 <div className="flex items-center gap-3 mb-1">
@@ -254,8 +252,8 @@ export default function DashboardPage() {
                       <div className="text-xs" style={{ color: "var(--text-secondary)" }}>{t("dashboard.currentPlantation")}</div>
                       <div className="text-sm font-semibold" style={{ color: "var(--text-on-gradient)" }}>
                         {isAllBlocks
-                          ? `Semua Blok (${plantations.length})`
-                          : `${selectedPlantation?.rancangan} - Block ${selectedPlantation?.block}`}
+                          ? `${t("dashboard.allBlocks")} (${plantations.length})`
+                          : `${selectedPlantation?.rancangan} - ${t("dashboard.blockLabel", { block: selectedPlantation?.block ?? "" })}`}
                       </div>
                     </div>
                     <ChevronDown className="w-4 h-4 text-theme/50" />
@@ -274,10 +272,10 @@ export default function DashboardPage() {
                         <MapPin className="w-4 h-4 shrink-0" style={{ color: isAllBlocks ? "var(--accent-primary)" : "rgba(255,255,255,0.3)" }} />
                         <div>
                           <div className="text-sm font-medium" style={{ color: isAllBlocks ? "var(--accent-primary)" : "var(--text-primary)" }}>
-                            Semua Blok
+                            {t("dashboard.allBlocks")}
                           </div>
                           <div className="text-xs" style={{ color: "var(--text-muted)" }}>
-                            Gabungan {plantations.length} blok
+                            {t("dashboard.combinedBlocks", { count: plantations.length })}
                           </div>
                         </div>
                       </button>
@@ -296,10 +294,10 @@ export default function DashboardPage() {
                             <MapPin className="w-4 h-4 shrink-0" style={{ color: active ? "var(--accent-primary)" : "rgba(255,255,255,0.3)" }} />
                             <div>
                               <div className="text-sm font-medium" style={{ color: active ? "var(--accent-primary)" : "var(--text-primary)" }}>
-                                {p.rancangan} - Block {p.block}
+                                {p.rancangan} - {t("dashboard.blockLabel", { block: p.block })}
                               </div>
                               <div className="text-xs" style={{ color: "var(--text-muted)" }}>
-                                Peringkat {p.peringkat}
+                                {t("dashboard.peringkat", { level: p.peringkat ?? "—" })}
                               </div>
                             </div>
                           </button>
@@ -312,8 +310,8 @@ export default function DashboardPage() {
                 <div className="flex items-center gap-3 px-5 py-3 rounded-2xl" style={{ backgroundColor: "var(--accent-primary-light)" }}>
                   <MapPin className="w-4 h-4" style={{ color: "var(--accent-primary)" }} />
                   <div className="text-right">
-                    <div className="text-xs" style={{ color: "var(--text-secondary)" }}>Current Plantation</div>
-                    <div className="text-sm font-semibold" style={{ color: "var(--text-on-gradient)" }}>{plantations[0].rancangan} - Block {plantations[0].block}</div>
+                    <div className="text-xs" style={{ color: "var(--text-secondary)" }}>{t("dashboard.currentPlantation")}</div>
+                    <div className="text-sm font-semibold" style={{ color: "var(--text-on-gradient)" }}>{plantations[0].rancangan} - {t("dashboard.blockLabel", { block: plantations[0].block })}</div>
                   </div>
                 </div>
               ) : null}
@@ -358,9 +356,9 @@ export default function DashboardPage() {
           {/* Compact Plantation Summary */}
           {isAllBlocks ? (
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm mb-4 sm:mb-6" style={{ color: "var(--text-secondary)" }}>
-              <span className="font-semibold text-theme">Semua Blok</span>
+              <span className="font-semibold text-theme">{t("dashboard.allBlocks")}</span>
               <span style={{ color: "var(--text-muted)" }}>·</span>
-              <span>{plantations.length} blok</span>
+              <span>{t("dashboard.combinedBlocks", { count: plantations.length })}</span>
               <span style={{ color: "var(--text-muted)" }}>·</span>
               <span>{totalArea > 0 ? `${totalArea.toFixed(2)} ha` : "—"}</span>
             </div>
@@ -368,11 +366,11 @@ export default function DashboardPage() {
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm mb-4 sm:mb-6" style={{ color: "var(--text-secondary)" }}>
               <span className="font-semibold text-theme">{selectedPlantation.rancangan}</span>
               <span style={{ color: "var(--text-muted)" }}>·</span>
-              <span>Block {selectedPlantation.block}</span>
+              <span>{t("dashboard.blockLabel", { block: selectedPlantation.block })}</span>
               <span style={{ color: "var(--text-muted)" }}>·</span>
               <span>{selectedPlantation.area_hectare ? `${selectedPlantation.area_hectare} ha` : "—"}</span>
               <span style={{ color: "var(--text-muted)" }}>·</span>
-              <span>Peringkat {selectedPlantation.peringkat || "—"}</span>
+              <span>{t("dashboard.peringkat", { level: selectedPlantation.peringkat || "—" })}</span>
             </div>
           ) : null}
 
@@ -410,8 +408,8 @@ export default function DashboardPage() {
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
               {[
                 { label: t("dashboard.totalBunches"), value: monthlyStats.bunches, icon: Sprout, color: "var(--chart-bunches)", glow: true },
-                { label: "Transported", value: `${Number(monthlyStats.transported).toFixed(2)} ton`, icon: Truck, color: "var(--chart-tons)", glow: false },
-                { label: "Backlogs", value: monthlyStats.backlogs, icon: AlertCircle, color: "var(--accent-red)", glow: false },
+                { label: t("dashboard.transported"), value: `${Number(monthlyStats.transported).toFixed(2)} ton`, icon: Truck, color: "var(--chart-tons)", glow: false },
+                { label: t("dashboard.backlogs"), value: monthlyStats.backlogs, icon: AlertCircle, color: "var(--accent-red)", glow: false },
                 { label: t("dashboard.teamsActive"), value: `${monthlyStats.teamsActive}/${teamLeaders.length}`, icon: Users, color: "var(--status-work)", glow: false },
               ].map((s) => (
                 <StatCard
@@ -438,7 +436,7 @@ export default function DashboardPage() {
                   className="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs font-semibold transition-all shrink-0 min-h-[36px]"
                   style={{ backgroundColor: "var(--accent-primary-light)", color: "var(--accent-primary)" }}
                 >
-                  Go to Teams
+                  {t("dashboard.goToTeamsBtn")}
                   <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               </div>
@@ -485,7 +483,7 @@ export default function DashboardPage() {
                 </div>
                 <div className="flex-1">
                   <div className="text-sm font-semibold text-theme mb-0.5">{t("dashboard.viewTeams")}</div>
-                  <div className="text-xs" style={{ color: "var(--text-muted)" }}>{teamLeaders.length} team leader{teamLeaders.length !== 1 ? "s" : ""} assigned</div>
+                  <div className="text-xs" style={{ color: "var(--text-muted)" }}>{t(teamLeaders.length === 1 ? "dashboard.teamLeaderAssigned" : "dashboard.teamLeadersAssigned", { count: teamLeaders.length })}</div>
                 </div>
                 <div className="text-xs font-medium px-3 py-1.5 rounded-lg" style={{ backgroundColor: "var(--accent-primary-light)", color: "var(--accent-primary)" }}>{t("dashboard.open")}</div>
               </Link>

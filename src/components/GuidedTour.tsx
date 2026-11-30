@@ -3,8 +3,9 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, ChevronLeft, ChevronRight } from "lucide-react";
+import { useI18n, type TranslationKey } from "@/lib/i18n";
 
-const steps = [
+const steps: { icon: React.ReactNode; titleKey: TranslationKey; bodyKey: TranslationKey }[] = [
   {
     icon: (
       <svg viewBox="0 0 120 120" className="w-20 h-20" fill="none" stroke="currentColor" strokeWidth="1.5">
@@ -13,8 +14,8 @@ const steps = [
         <line x1="60" y1="55" x2="60" y2="95" stroke="#f59e0b" strokeWidth="2" strokeLinecap="round" />
       </svg>
     ),
-    title: "Welcome to PalmInsight!",
-    body: "Your plantation productivity tracker is ready.\nHere's a quick tour to help you get started.",
+    titleKey: "tour.welcomeTitle",
+    bodyKey: "tour.welcomeBody",
   },
   {
     icon: (
@@ -26,8 +27,8 @@ const steps = [
         <rect x="25" y="75" width="50" height="8" rx="3" stroke="#f59e0b" strokeOpacity="0.2" />
       </svg>
     ),
-    title: "Your Dashboard",
-    body: "See today's harvest overview, total bunches,\ntonnage, active teams and recent entries —\nall at a glance.",
+    titleKey: "tour.dashboardTitle",
+    bodyKey: "tour.dashboardBody",
   },
   {
     icon: (
@@ -39,8 +40,8 @@ const steps = [
         <line x1="60" y1="47" x2="85" y2="70" stroke="#f59e0b" strokeOpacity="0.3" />
       </svg>
     ),
-    title: "Manage Your Teams",
-    body: "Go to Teams → select your block → choose a\nteam leader → log their daily harvest data.\nKeep every leader's records separate and organised.",
+    titleKey: "tour.teamsTitle",
+    bodyKey: "tour.teamsBody",
   },
   {
     icon: (
@@ -54,13 +55,14 @@ const steps = [
         <circle cx="95" cy="38" r="3" fill="#f59e0b" />
       </svg>
     ),
-    title: "Track Performance",
-    body: "View monthly production trends, filter by date\nrange, and export reports for management meetings.\n\nYou're all set — let's grow!",
+    titleKey: "tour.trackTitle",
+    bodyKey: "tour.trackBody",
   },
 ];
 
 export default function GuidedTour({ onClose }: { onClose: () => void }) {
   const [step, setStep] = useState(0);
+  const { t } = useI18n();
   const isLast = step === steps.length - 1;
 
   return (
@@ -91,7 +93,7 @@ export default function GuidedTour({ onClose }: { onClose: () => void }) {
             onClick={onClose}
             className="absolute top-4 right-4 p-1.5 rounded-lg transition-colors hover:bg-white/10"
             style={{ color: "var(--text-muted)" }}
-            aria-label="Close tour"
+            aria-label={t("tour.close")}
           >
             <X className="w-5 h-5" />
           </button>
@@ -103,12 +105,12 @@ export default function GuidedTour({ onClose }: { onClose: () => void }) {
 
           {/* Title */}
           <h2 className="section-heading text-xl text-theme mb-3">
-            {steps[step].title}
+            {t(steps[step].titleKey)}
           </h2>
 
           {/* Body */}
           <p className="text-sm leading-relaxed whitespace-pre-line" style={{ color: "var(--text-secondary)" }}>
-            {steps[step].body}
+            {t(steps[step].bodyKey)}
           </p>
 
           {/* Navigation */}
@@ -119,7 +121,7 @@ export default function GuidedTour({ onClose }: { onClose: () => void }) {
                 className="w-full px-6 py-3 rounded-xl text-sm font-semibold transition-all"
                 style={{ backgroundColor: "#f59e0b", color: "#050f05" }}
               >
-                Get Started →
+                {t("tour.getStarted")}
               </button>
             ) : (
               <div className="flex items-center gap-3">
@@ -130,14 +132,14 @@ export default function GuidedTour({ onClose }: { onClose: () => void }) {
                   style={{ backgroundColor: "var(--hover-subtle)", color: "var(--text-secondary)" }}
                 >
                   <ChevronLeft className="w-4 h-4" />
-                  Back
+                  {t("tour.back")}
                 </button>
                 <button
                   onClick={() => setStep((s) => s + 1)}
                   className="flex-1 flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl text-sm font-semibold transition-all"
                   style={{ backgroundColor: "#f59e0b", color: "#050f05" }}
                 >
-                  Next
+                  {t("tour.next")}
                   <ChevronRight className="w-4 h-4" />
                 </button>
               </div>
@@ -155,7 +157,7 @@ export default function GuidedTour({ onClose }: { onClose: () => void }) {
                   backgroundColor: i === step ? "#f59e0b" : "var(--text-muted)",
                   width: i === step ? 20 : 8,
                 }}
-                aria-label={`Go to step ${i + 1}`}
+                aria-label={t("tour.goToStep", { step: i + 1 })}
               />
             ))}
           </div>

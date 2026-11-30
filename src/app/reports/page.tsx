@@ -102,7 +102,7 @@ export default function ReportsPage() {
       <div className="p-4 sm:p-6 max-w-6xl mx-auto">
         {isLoading && (
           <FadeIn>
-            <PageHeader title={t("reports.title")} subtitle="Loading..." action={null} />
+            <PageHeader title={t("reports.title")} subtitle={t("common.loading")} action={null} />
             <div className="flex items-center gap-4 mb-6">
               <Skeleton className="w-32 h-10 rounded-xl" />
               <Skeleton className="w-32 h-10 rounded-xl" />
@@ -127,8 +127,8 @@ export default function ReportsPage() {
                 <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
                   <button onClick={() => setShowExportModal(true)} className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl border text-xs sm:text-sm transition-all hover:bg-[var(--hover-subtle)] min-h-[40px]" style={{ backgroundColor: "var(--bg-card)", borderColor: "var(--border-default)", color: "var(--text-secondary)" }}>
                     <FileSpreadsheet className="w-4 h-4 shrink-0" style={{ color: "var(--accent-amber)" }} />
-                    <span className="hidden sm:inline">Export Monthly</span>
-                    <span className="sm:hidden">Export</span>
+                    <span className="hidden sm:inline">{t("reports.exportMonthly")}</span>
+                    <span className="sm:hidden">{t("reports.export")}</span>
                   </button>
                   <button onClick={exportCSV} className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl border text-xs sm:text-sm transition-all hover:bg-[var(--hover-subtle)] min-h-[40px]" style={{ backgroundColor: "var(--bg-card)", borderColor: "var(--border-default)", color: "var(--text-secondary)" }}>
                     <FileSpreadsheet className="w-4 h-4 shrink-0" style={{ color: "var(--accent-primary)" }} />
@@ -182,10 +182,10 @@ export default function ReportsPage() {
                     <>
                       <div className="fixed inset-0 z-[var(--z-overlay)]" onClick={() => setShowPlantFilter(false)} />
                       <div className="absolute right-0 top-full mt-2 w-56 rounded-xl border overflow-hidden z-[var(--z-dropdown)] shadow-xl" style={{ backgroundColor: "var(--bg-card)", borderColor: "var(--border-default)" }}>
-                        <button onClick={() => { setSelectedPlantationId("all"); setShowPlantFilter(false); }} className="w-full px-4 py-3 text-left text-sm hover:bg-[var(--hover-subtle)] border-b" style={{ color: selectedPlantationId === "all" ? "var(--accent-primary)" : "var(--text-primary)", borderColor: "var(--border-subtle)" }}>All Plantations</button>
+                        <button onClick={() => { setSelectedPlantationId("all"); setShowPlantFilter(false); }} className="w-full px-4 py-3 text-left text-sm hover:bg-[var(--hover-subtle)] border-b" style={{ color: selectedPlantationId === "all" ? "var(--accent-primary)" : "var(--text-primary)", borderColor: "var(--border-subtle)" }}>{t("common.allPlantations")}</button>
                         {plantations.map((p) => (
                           <button key={p.id} onClick={() => { setSelectedPlantationId(p.id); setShowPlantFilter(false); }} className="w-full px-4 py-3 text-left text-sm hover:bg-[var(--hover-subtle)] border-b last:border-b-0" style={{ color: selectedPlantationId === p.id ? "var(--accent-primary)" : "var(--text-primary)", borderColor: "var(--border-subtle)" }}>
-                            {p.rancangan} · Block {p.block}
+                            {p.rancangan} · {t("common.block")} {p.block}
                           </button>
                         ))}
                       </div>
@@ -198,12 +198,12 @@ export default function ReportsPage() {
             {/* Stats */}
             <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
               {[
-                { label: "Total Entries", value: stats.totalEntries, icon: Calendar, color: "var(--text-secondary)", glow: false },
-                { label: "Total Bunches", value: stats.totalBunches, icon: TrendingUp, color: "var(--chart-bunches)", glow: true },
-                { label: "Total Tons", value: stats.totalTons.toFixed(2), icon: TrendingUp, color: "var(--chart-tons)", glow: false },
-                { label: "Work Days", value: stats.workDays, icon: Calendar, color: "var(--status-work)", glow: false },
-                { label: "No Work Days", value: stats.noWorkDays, icon: Calendar, color: "var(--status-no-work)", glow: false },
-                { label: "Total Backlogs", value: stats.totalBacklogs, icon: TrendingUp, color: "var(--accent-red)", glow: false },
+                { label: t("entries.totalEntries"), value: stats.totalEntries, icon: Calendar, color: "var(--text-secondary)", glow: false },
+                { label: t("entries.totalBunches"), value: stats.totalBunches, icon: TrendingUp, color: "var(--chart-bunches)", glow: true },
+                { label: t("entries.totalTons"), value: stats.totalTons.toFixed(2), icon: TrendingUp, color: "var(--chart-tons)", glow: false },
+                { label: t("entries.workDays"), value: stats.workDays, icon: Calendar, color: "var(--status-work)", glow: false },
+                { label: t("entries.noWorkDays"), value: stats.noWorkDays, icon: Calendar, color: "var(--status-no-work)", glow: false },
+                { label: t("detail.totalBacklogs"), value: stats.totalBacklogs, icon: TrendingUp, color: "var(--accent-red)", glow: false },
               ].map((s) => (
                 <StatCard
                   key={s.label}
@@ -224,12 +224,12 @@ export default function ReportsPage() {
             {/* Entries Table */}
             <div className="card-glow rounded-2xl overflow-hidden" style={{ backgroundColor: "var(--bg-card)" }}>
               <div className="px-5 py-3 border-b" style={{ borderColor: "var(--border-default)" }}>
-                <h3 className="card-title text-sm text-theme">All Entries — {MONTH_NAMES[selectedMonth]} {selectedYear}</h3>
+                <h3 className="card-title text-sm text-theme">{t("detail.allEntries")} — {MONTH_NAMES[selectedMonth]} {selectedYear}</h3>
               </div>
               {filteredEntries.length === 0 ? (
                 <div className="p-12 text-center">
                   <Calendar className="w-12 h-12 mx-auto mb-3" style={{ color: "var(--text-muted)" }} />
-                  <p className="text-sm" style={{ color: "var(--text-muted)" }}>No entries for this period.</p>
+                  <p className="text-sm" style={{ color: "var(--text-muted)" }}>{t("detail.noEntriesPeriod")}</p>
                 </div>
               ) : (
                 <div className="rounded-xl">
@@ -237,14 +237,14 @@ export default function ReportsPage() {
                   <table className="w-full hidden md:table">
                     <thead>
                       <tr className="border-b" style={{ borderColor: "var(--border-default)" }}>
-                        <th className="text-left px-5 py-3 text-xs font-medium uppercase" style={{ color: "var(--text-muted)" }}>Date</th>
-                        <th className="text-left px-5 py-3 text-xs font-medium uppercase" style={{ color: "var(--text-muted)" }}>Leader</th>
-                        <th className="text-left px-5 py-3 text-xs font-medium uppercase" style={{ color: "var(--text-muted)" }}>Block</th>
-                        <th className="text-left px-5 py-3 text-xs font-medium uppercase" style={{ color: "var(--text-muted)" }}>Status</th>
-                        <th className="text-left px-5 py-3 text-xs font-medium uppercase" style={{ color: "var(--text-muted)" }}>Workers</th>
-                        <th className="text-left px-5 py-3 text-xs font-medium uppercase" style={{ color: "var(--text-muted)" }}>Bunches</th>
-                        <th className="text-left px-5 py-3 text-xs font-medium uppercase" style={{ color: "var(--text-muted)" }}>Tons</th>
-                        <th className="text-left px-5 py-3 text-xs font-medium uppercase" style={{ color: "var(--text-muted)" }}>Backlogs</th>
+                        <th className="text-left px-5 py-3 text-xs font-medium uppercase" style={{ color: "var(--text-muted)" }}>{t("common.date")}</th>
+                        <th className="text-left px-5 py-3 text-xs font-medium uppercase" style={{ color: "var(--text-muted)" }}>{t("common.leader")}</th>
+                        <th className="text-left px-5 py-3 text-xs font-medium uppercase" style={{ color: "var(--text-muted)" }}>{t("common.block")}</th>
+                        <th className="text-left px-5 py-3 text-xs font-medium uppercase" style={{ color: "var(--text-muted)" }}>{t("common.status")}</th>
+                        <th className="text-left px-5 py-3 text-xs font-medium uppercase" style={{ color: "var(--text-muted)" }}>{t("common.workers")}</th>
+                        <th className="text-left px-5 py-3 text-xs font-medium uppercase" style={{ color: "var(--text-muted)" }}>{t("common.bunches")}</th>
+                        <th className="text-left px-5 py-3 text-xs font-medium uppercase" style={{ color: "var(--text-muted)" }}>{t("common.tons")}</th>
+                        <th className="text-left px-5 py-3 text-xs font-medium uppercase" style={{ color: "var(--text-muted)" }}>{t("common.backlogs")}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -255,7 +255,7 @@ export default function ReportsPage() {
                             <td className="px-5 py-3 text-sm text-theme">{e.date}</td>
                             <td className="px-5 py-3 text-sm" style={{ color: "var(--text-secondary)" }}>{leader?.name || "-"}</td>
                             <td className="px-5 py-3 text-sm uppercase" style={{ color: "var(--text-secondary)" }}>
-                              {leader?.plantations ? `Block ${leader.plantations.block}` : "-"}
+                              {leader?.plantations ? `${t("common.block")} ${leader.plantations.block}` : "-"}
                             </td>
                             <td className="px-5 py-3">
                               <Badge status={e.work_status === "work" ? "work" : "no-work"} size="sm" />
@@ -279,12 +279,12 @@ export default function ReportsPage() {
                             <span className="text-sm text-theme font-medium">{e.date}</span>
                             <Badge status={e.work_status === "work" ? "work" : "no-work"} size="sm" />
                           </div>
-                          <div className="text-sm truncate" style={{ color: "var(--text-secondary)" }}>{leader?.name || "-"} &middot; {leader?.plantations ? `Block ${leader.plantations.block}` : "-"}</div>
+                          <div className="text-sm truncate" style={{ color: "var(--text-secondary)" }}>{leader?.name || "-"} &middot; {leader?.plantations ? `${t("common.block")} ${leader.plantations.block}` : "-"}</div>
                           <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs" style={{ color: "var(--text-secondary)" }}>
-                            <div className="flex justify-between"><span style={{ color: "var(--text-muted)" }}>Workers</span><span className="font-medium text-theme">{e.num_workers ?? "-"}</span></div>
-                            <div className="flex justify-between"><span style={{ color: "var(--text-muted)" }}>Bunches</span><span className="font-medium text-theme">{e.bunches != null ? e.bunches.toLocaleString("en-MY") : "-"}</span></div>
-                            <div className="flex justify-between"><span style={{ color: "var(--text-muted)" }}>Tons</span><span className="font-medium text-theme">{e.tons != null ? Number(e.tons).toFixed(2) : "-"}</span></div>
-                            <div className="flex justify-between"><span style={{ color: "var(--text-muted)" }}>Backlogs</span><span className="font-medium text-theme">{e.backlogs ?? "-"}</span></div>
+                            <div className="flex justify-between"><span style={{ color: "var(--text-muted)" }}>{t("common.workers")}</span><span className="font-medium text-theme">{e.num_workers ?? "-"}</span></div>
+                            <div className="flex justify-between"><span style={{ color: "var(--text-muted)" }}>{t("common.bunches")}</span><span className="font-medium text-theme">{e.bunches != null ? e.bunches.toLocaleString("en-MY") : "-"}</span></div>
+                            <div className="flex justify-between"><span style={{ color: "var(--text-muted)" }}>{t("common.tons")}</span><span className="font-medium text-theme">{e.tons != null ? Number(e.tons).toFixed(2) : "-"}</span></div>
+                            <div className="flex justify-between"><span style={{ color: "var(--text-muted)" }}>{t("common.backlogs")}</span><span className="font-medium text-theme">{e.backlogs ?? "-"}</span></div>
                           </div>
                         </div>
                       );

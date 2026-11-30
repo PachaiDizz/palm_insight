@@ -149,7 +149,7 @@ export default function EntryForm({
             aria-label="Close entry form"
             className="flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl text-xs font-medium transition-all text-[var(--text-muted)] border shrink-0"
           >
-            <X className="w-3.5 h-3.5" /> <span className="hidden sm:inline">Close</span>
+                  <X className="w-3.5 h-3.5" /> <span className="hidden sm:inline">{t("action.close")}</span>
           </motion.button>
         </div>
       </motion.div>

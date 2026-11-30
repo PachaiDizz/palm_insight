@@ -152,7 +152,7 @@ export default function DailyEntriesPage() {
       <DashboardLayout>
         <div className="p-4 sm:p-6 max-w-6xl mx-auto">
           <FadeIn>
-            <PageHeader title={t("entries.title")} subtitle="View and export all harvest entries" action={null} />
+            <PageHeader title={t("entries.title")} subtitle={t("entries.subtitle")} action={null} />
             <div className="flex items-center gap-4 mb-6">
               <div className="flex items-center gap-2">
                 <Skeleton className="w-9 h-9 rounded-xl" />
@@ -175,7 +175,7 @@ export default function DailyEntriesPage() {
       <div className="p-4 sm:p-6 max-w-6xl mx-auto">
         <PageHeader
           title={t("entries.title")}
-          subtitle="View and export all harvest entries"
+          subtitle={t("entries.subtitle")}
           action={
             <div className="flex items-center gap-2 flex-wrap">
               <button
@@ -215,7 +215,7 @@ export default function DailyEntriesPage() {
               onChange={(e) => { setSelectedPlantationId(e.target.value); setSelectedIds(new Set()); }}
               className="px-4 py-2.5 rounded-xl text-sm text-theme outline-none border appearance-none bg-[var(--bg-card)] border-[var(--border-default)] min-h-[40px]"
             >
-              <option value="all">All Plantations</option>
+              <option value="all">{t("common.allPlantations")}</option>
               {plantations.map((p) => (
                 <option key={p.id} value={p.id}>{p.rancangan} - Block {p.block}</option>
               ))}
@@ -304,9 +304,9 @@ export default function DailyEntriesPage() {
                 <thead>
                   <tr>
                     <th className="w-10 px-3 py-3">
-                      <span className="sr-only">Select</span>
+                      <span className="sr-only">{t("common.select")}</span>
                     </th>
-                    {[t("entry.date"), t("team.addLeader").replace("Add ",""), t("export.block"), t("status.work"), t("entry.workers"), t("entry.bunches"), t("entry.tons"), t("entry.backlogs"), t("entry.notes")].map((h) => (
+                    {[t("common.date"), t("common.leader"), t("common.block"), t("common.status"), t("common.workers"), t("common.bunches"), t("common.tons"), t("common.backlogs"), t("entry.notes")].map((h) => (
                       <th key={h} className="text-left px-4 py-3 text-xs font-medium text-[var(--text-muted)]">{h}</th>
                     ))}
                   </tr>
@@ -321,7 +321,7 @@ export default function DailyEntriesPage() {
                         <td className="px-3 py-3">
                           <button
                             onClick={() => toggleSelect(e.id)}
-                            aria-label={isSelected ? "Deselect" : "Select"}
+                            aria-label={isSelected ? t("common.deselect") : t("common.select")}
                             className="transition-colors"
                             style={{ color: isSelected ? "var(--accent-primary)" : "var(--text-muted)" }}
                           >
@@ -331,7 +331,7 @@ export default function DailyEntriesPage() {
                         <td className="px-4 py-3 text-sm">{e.date}</td>
                         <td className="px-4 py-3 text-sm" style={{ color: "var(--text-secondary)" }}>{leader?.name || "-"}</td>
                         <td className="px-4 py-3 text-sm uppercase" style={{ color: "var(--text-secondary)" }}>
-                          {plantation ? `Block ${plantation.block}` : "-"}
+                          {plantation ? `${t("common.block")} ${plantation.block}` : "-"}
                         </td>
                         <td className="px-4 py-3">
                           <span className={`text-xs px-2 py-1 rounded-full ${e.work_status === "work" ? "bg-[var(--status-work-bg)] text-[var(--status-work)]" : "bg-[var(--status-no-work-bg)] text-[var(--status-no-work)]"}`}>
@@ -360,7 +360,7 @@ export default function DailyEntriesPage() {
                         <div className="flex items-center gap-2 min-w-0">
                           <button
                             onClick={() => toggleSelect(e.id)}
-                            aria-label={isSelected ? "Deselect" : "Select"}
+                            aria-label={isSelected ? t("common.deselect") : t("common.select")}
                             style={{ color: isSelected ? "var(--accent-primary)" : "var(--text-muted)" }}
                             className="shrink-0"
                           >
@@ -372,7 +372,7 @@ export default function DailyEntriesPage() {
                           {e.work_status === "work" ? t("status.work") : t("status.noWork")}
                         </span>
                       </div>
-                      <div className="text-sm truncate" style={{ color: "var(--text-secondary)" }}>{leader?.name || "-"} &middot; {plantation ? `Block ${plantation.block}` : "-"}</div>
+                      <div className="text-sm truncate" style={{ color: "var(--text-secondary)" }}>{leader?.name || "-"} &middot; {plantation ? `${t("common.block")} ${plantation.block}` : "-"}</div>
                       <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs" style={{ color: "var(--text-secondary)" }}>
                         <div className="flex justify-between"><span style={{ color: "var(--text-muted)" }}>{t("entry.workers")}</span><span className="font-medium text-theme">{e.num_workers ?? "-"}</span></div>
                         <div className="flex justify-between"><span style={{ color: "var(--text-muted)" }}>{t("entry.bunches")}</span><span className="font-medium text-theme">{e.bunches ?? "-"}</span></div>
