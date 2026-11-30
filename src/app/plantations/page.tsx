@@ -9,7 +9,7 @@ import { Plus, Edit, Trash2, Sprout, Users, X, Loader2 } from "lucide-react";
 import { Plantation } from "@/types";
 import PageHeader from "@/components/ui/PageHeader";
 import Toast, { ToastData } from "@/components/ui/Toast";
-import { PlantationSchema } from "@/lib/schemas";
+import { plantationSchema } from "@/lib/schemas";
 import { PlantationCardSkeleton, FadeIn } from "@/components/ui/Skeleton";
 import { useI18n } from "@/lib/i18n";
 
@@ -90,14 +90,14 @@ export default function PlantationsPage() {
     e.preventDefault();
     if (!user) return;
     if (!editing && leaders.length === 0) {
-      setToast({ type: "error", message: "Add at least 1 team leader before saving." });
+      setToast({ type: "error", message: t("plantations.addLeaderRequired") });
       return;
     }
     setSaving(true);
     setToast(null);
     setFieldErrors({});
 
-    const result = PlantationSchema.safeParse(formData);
+    const result = plantationSchema.safeParse(formData);
     if (!result.success) {
       const errors: Record<string, string> = {};
       result.error.issues.forEach((issue) => {
@@ -122,7 +122,7 @@ export default function PlantationsPage() {
           area_hectare: parseFloat(formData.area_hectare) || 0,
         }).eq("id", editing.id);
         if (error) throw error;
-        setToast({ type: "success", message: "Plantation updated!" });
+        setToast({ type: "success", message: t("plantations.updated") });
       } else {
         const { data: newPlantation, error: insertError } = await supabase
           .from("plantations")
@@ -152,7 +152,7 @@ export default function PlantationsPage() {
           );
           if (leadersError) throw leadersError;
         }
-        setToast({ type: "success", message: `Plantation created with ${leaders.length} team leader${leaders.length !== 1 ? "s" : ""}!` });
+        setToast({ type: "success", message: t("plantations.created", { count: leaders.length }) });
       }
 
       setShowModal(false);
@@ -160,14 +160,14 @@ export default function PlantationsPage() {
       setEditing(null);
       await loadData();
     } catch (err: any) {
-      setToast({ type: "error", message: err.message || "Something went wrong." });
+      setToast({ type: "error", message: err.message || t("plantations.genericError") });
     } finally {
       setSaving(false);
     }
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm("Delete this plantation and all its team leaders?")) return;
+    if (!confirm(t("plantations.deleteConfirm"))) return;
     setDeletingId(id);
     try {
       await supabase.from("team_leaders").delete().eq("plantation_id", id);
@@ -372,7 +372,7 @@ export default function PlantationsPage() {
                   <button type="button" onClick={() => { setShowModal(false); setToast(null); }} className="px-4 py-2 rounded-xl text-sm min-h-[40px]" style={{ color: "var(--text-muted)" }}>{t("plantations.cancel")}</button>
                   <button type="submit" disabled={saving} className="px-5 py-2 rounded-xl text-sm font-medium text-theme flex items-center gap-2 disabled:opacity-50 min-h-[40px]" style={{ background: "linear-gradient(to right, #f59e0b, #d97706)" }}>
                     {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
-                    {saving ? "Saving..." : editing ? "Update" : "Save"}
+                    {saving ? t("team.saving") : editing ? t("action.update") : t("action.save")}
                   </button>
                 </div>
               </form>

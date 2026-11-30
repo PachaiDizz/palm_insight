@@ -387,6 +387,12 @@ const translations = {
     "settings.subtitle": "Manage your account and data",
     "plantations.leaderName": "Leader name",
     "plantations.editPlantation": "Edit Plantation",
+    "plantations.addLeaderRequired": "Add at least 1 team leader before saving.",
+    "plantations.updated": "Plantation updated!",
+    "plantations.created": "Plantation created with {count} team leader(s)!",
+    "plantations.deleteConfirm": "Delete this plantation and all its team leaders?",
+    "plantations.genericError": "Something went wrong.",
+    "action.update": "Update",
   },
   ms: {
     // Navigation
@@ -771,6 +777,12 @@ const translations = {
     "settings.subtitle": "Urus akaun dan data anda",
     "plantations.leaderName": "Nama ketua",
     "plantations.editPlantation": "Edit Ladang",
+    "plantations.addLeaderRequired": "Tambah sekurang-kurangnya 1 ketua pasukan sebelum menyimpan.",
+    "plantations.updated": "Ladang dikemas kini!",
+    "plantations.created": "Ladang dicipta dengan {count} ketua pasukan!",
+    "plantations.deleteConfirm": "Padam ladang ini dan semua ketua pasukannya?",
+    "plantations.genericError": "Sesuatu tidak kena.",
+    "action.update": "Kemas kini",
   },
 } as const;
 
