@@ -15,32 +15,34 @@ export interface OtherWorkCounts {
 // ── Fetching ────────────────────────────────────────────────────────────────
 
 export async function fetchOtherWorks(
-  plantationId: string
+  plantationId?: string | null
 ): Promise<OtherWork[]> {
-  const { data, error } = await supabase
+  let query = supabase
     .from("other_works")
     .select("*, plantations(block, rancangan)")
-    .eq("plantation_id", plantationId)
     .order("started_at", { ascending: false, nullsFirst: false })
     .order("created_at", { ascending: false });
+  if (plantationId) query = query.eq("plantation_id", plantationId);
 
+  const { data, error } = await query;
   if (error) throw error;
   return OtherWorkSchema.array().parse(data ?? []);
 }
 
 export async function fetchOtherWorkCounts(
-  plantationId: string,
+  plantationId: string | null | undefined,
   year: number,
   month: number
 ): Promise<OtherWorkCounts> {
   const { startDate, endDate } = getMonthRange(year, month);
-  const { data } = await supabase
+  let query = supabase
     .from("other_works")
     .select("status")
-    .eq("plantation_id", plantationId)
     .gte("created_at", `${startDate}T00:00:00`)
     .lte("created_at", `${endDate}T23:59:59.999`);
+  if (plantationId) query = query.eq("plantation_id", plantationId);
 
+  const { data } = await query;
   const rows = data ?? [];
   return {
     scheduled: rows.filter((r) => r.status === "scheduled").length,
@@ -54,13 +56,13 @@ export async function fetchOtherWorkCounts(
 
 export function useOtherWorks(
   userId: string | undefined,
-  plantationId: string | undefined
+  plantationId?: string | null
 ) {
   const queryClient = useQueryClient();
   const query = useQuery({
-    queryKey: ["otherWorks", userId, plantationId],
-    queryFn: () => fetchOtherWorks(plantationId!),
-    enabled: !!userId && !!plantationId,
+    queryKey: ["otherWorks", userId, plantationId ?? "all"],
+    queryFn: () => fetchOtherWorks(plantationId),
+    enabled: !!userId,
     staleTime: 15_000,
     placeholderData: (previousData) => previousData,
   });
@@ -94,15 +96,15 @@ export function useOtherWorks(
 
 export function useOtherWorkCounts(
   userId: string | undefined,
-  plantationId: string | undefined,
+  plantationId: string | null | undefined,
   year: number,
   month: number
 ) {
   const queryClient = useQueryClient();
   const query = useQuery({
-    queryKey: ["otherWorkCounts", userId, plantationId, year, month],
-    queryFn: () => fetchOtherWorkCounts(plantationId!, year, month),
-    enabled: !!userId && !!plantationId,
+    queryKey: ["otherWorkCounts", userId, plantationId ?? "all", year, month],
+    queryFn: () => fetchOtherWorkCounts(plantationId, year, month),
+    enabled: !!userId,
     staleTime: 30_000,
     placeholderData: (previousData) => previousData,
   });
@@ -132,6 +134,53 @@ export function useOtherWorkCounts(
   }, [userId, queryClient]);
 
   return query;
+}
+
+// ── Delete / restore (with a recoverable local backup) ──────────────────────
+
+const DELETED_BACKUP_KEY = "palminsight_deleted_other_works";
+
+export async function deleteOtherWork(id: string): Promise<void> {
+  const { error } = await supabase.from("other_works").delete().eq("id", id);
+  if (error) throw error;
+}
+
+export async function restoreOtherWork(job: OtherWork): Promise<void> {
+  const row: Record<string, unknown> = { ...job };
+  delete row.plantations;
+  const { error } = await supabase.from("other_works").insert(row);
+  if (error) throw error;
+}
+
+export function readDeletedBackups(): OtherWork[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(DELETED_BACKUP_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? (parsed as OtherWork[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function pushDeletedBackup(job: OtherWork): OtherWork[] {
+  const next = [job, ...readDeletedBackups()].slice(0, 20);
+  try {
+    window.localStorage.setItem(DELETED_BACKUP_KEY, JSON.stringify(next));
+  } catch {
+    // Storage may be full/unavailable; the undo toast still covers this session.
+  }
+  return next;
+}
+
+export function removeDeletedBackup(id: string): OtherWork[] {
+  const next = readDeletedBackups().filter((j) => j.id !== id);
+  try {
+    window.localStorage.setItem(DELETED_BACKUP_KEY, JSON.stringify(next));
+  } catch {
+    // ignore
+  }
+  return next;
 }
 
 // ── Date / duration helpers ─────────────────────────────────────────────────

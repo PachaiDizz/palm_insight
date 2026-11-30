@@ -1,6 +1,6 @@
 "use client";
 
-import { MapPin, Users, Clock, Timer, Pencil, Truck, Eye, type LucideIcon } from "lucide-react";
+import { MapPin, Users, Clock, Timer, Pencil, Truck, Eye, Trash2, type LucideIcon } from "lucide-react";
 import type { OtherWork } from "@/types";
 import { getJobTypeMeta, getDetailChips, getContractorLine } from "./jobMeta";
 import JobStatusChip from "./JobStatusChip";
@@ -23,11 +23,13 @@ export default function JobCard({
   onEdit,
   onOpenTrips,
   onView,
+  onDelete,
 }: {
   job: OtherWork;
   onEdit?: (job: OtherWork) => void;
   onOpenTrips?: (job: OtherWork) => void;
   onView?: (job: OtherWork) => void;
+  onDelete?: (job: OtherWork) => void;
 }) {
   const typeMeta = getJobTypeMeta(job.type);
   const Icon = typeMeta.icon;
@@ -95,6 +97,17 @@ export default function JobCard({
               style={{ color: "var(--text-muted)" }}
             >
               <Pencil className="w-4 h-4" />
+            </button>
+          )}
+          {onDelete && (
+            <button
+              type="button"
+              onClick={() => onDelete(job)}
+              aria-label={`Padam ${job.title}`}
+              className="p-1.5 rounded-lg transition-colors hover:bg-[var(--accent-red-light)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-red)]"
+              style={{ color: "var(--accent-red)" }}
+            >
+              <Trash2 className="w-4 h-4" />
             </button>
           )}
         </div>

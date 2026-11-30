@@ -7,7 +7,7 @@ import { STATUS_STYLES } from "@/components/kerja-lain/statusStyles";
 
 interface OtherWorksCardProps {
   userId?: string;
-  plantationId?: string;
+  plantationId?: string | null;
   year: number;
   month: number;
 }

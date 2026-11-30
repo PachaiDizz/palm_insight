@@ -150,37 +150,38 @@ export function useInvalidateEntries() {
 
 export function usePlantationTeamLeaders(
   userId: string | undefined,
-  plantationId: string | undefined
+  plantationId: string | null | undefined
 ) {
   return useQuery({
-    queryKey: ["plantationTeamLeaders", userId, plantationId],
-    queryFn: () => getUserTeamLeaders(userId!, plantationId!),
-    enabled: !!userId && !!plantationId,
+    queryKey: ["plantationTeamLeaders", userId, plantationId ?? "all"],
+    queryFn: () => getUserTeamLeaders(userId!, plantationId),
+    enabled: !!userId,
     staleTime: 60_000,
   });
 }
 
 export function useDashboardMonthEntries(
   userId: string | undefined,
-  plantationId: string | undefined,
+  plantationId: string | null | undefined,
   year: number,
   month: number
 ) {
   const { startDate, endDate } = getMonthRange(year, month);
   return useQuery({
-    queryKey: ["dashboardMonthEntries", userId, plantationId, year, month],
+    queryKey: ["dashboardMonthEntries", userId, plantationId ?? "all", year, month],
     queryFn: async () => {
-      const { data } = await supabase
+      let query = supabase
         .from("daily_entries")
         .select("*")
         .eq("user_id", userId)
-        .eq("plantation_id", plantationId)
         .gte("date", startDate)
         .lte("date", endDate)
         .order("date", { ascending: true });
+      if (plantationId) query = query.eq("plantation_id", plantationId);
+      const { data } = await query;
       return DailyEntrySchema.array().parse(data ?? []);
     },
-    enabled: !!userId && !!plantationId,
+    enabled: !!userId,
     staleTime: 30_000,
     // Keep the current month's data visible while the next month loads,
     // so month navigation never flashes an empty grid.
@@ -190,26 +191,27 @@ export function useDashboardMonthEntries(
 
 export function useDashboardRecentEntries(
   userId: string | undefined,
-  plantationId: string | undefined,
+  plantationId: string | null | undefined,
   year: number,
   month: number
 ) {
   const { startDate, endDate } = getMonthRange(year, month);
   return useQuery({
-    queryKey: ["dashboardRecentEntries", userId, plantationId, year, month],
+    queryKey: ["dashboardRecentEntries", userId, plantationId ?? "all", year, month],
     queryFn: async () => {
-      const { data } = await supabase
+      let query = supabase
         .from("daily_entries")
         .select("*, team_leaders(name), plantations(block)")
         .eq("user_id", userId)
-        .eq("plantation_id", plantationId)
         .gte("date", startDate)
         .lte("date", endDate)
         .order("date", { ascending: false })
         .limit(10);
+      if (plantationId) query = query.eq("plantation_id", plantationId);
+      const { data } = await query;
       return DailyEntryWithRelationsSchema.array().parse(data ?? []);
     },
-    enabled: !!userId && !!plantationId,
+    enabled: !!userId,
     staleTime: 30_000,
     placeholderData: (previousData) => previousData,
   });
@@ -217,22 +219,23 @@ export function useDashboardRecentEntries(
 
 export function useTodayPulse(
   userId: string | undefined,
-  plantationId: string | undefined
+  plantationId: string | null | undefined
 ) {
   // `today` in the key means a new day triggers a fresh fetch automatically.
   const today = toLocalDateKey(new Date());
   return useQuery({
-    queryKey: ["todayPulse", userId, plantationId, today],
+    queryKey: ["todayPulse", userId, plantationId ?? "all", today],
     queryFn: async () => {
-      const { data } = await supabase
+      let query = supabase
         .from("daily_entries")
         .select("*")
         .eq("user_id", userId)
-        .eq("plantation_id", plantationId)
         .eq("date", today);
+      if (plantationId) query = query.eq("plantation_id", plantationId);
+      const { data } = await query;
       return DailyEntrySchema.array().parse(data ?? []);
     },
-    enabled: !!userId && !!plantationId,
+    enabled: !!userId,
     staleTime: 30_000,
   });
 }

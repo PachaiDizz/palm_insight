@@ -41,7 +41,8 @@ function getFormattedDate() {
 export default function DashboardPage() {
   const { user, profile } = useAuth();
   const { t } = useI18n();
-  const [selectedPlantationId, setSelectedPlantationId] = useState<string | null>(null);
+  // Default is "all" so the dashboard combines every block out of the box.
+  const [selectedPlantationId, setSelectedPlantationId] = useState<"all" | string>("all");
   const [showDropdown, setShowDropdown] = useState(false);
   const [showTour, setShowTour] = useState(false);
 
@@ -51,9 +52,19 @@ export default function DashboardPage() {
 
   // Derived (not synced via effect): stays valid as data loads/changes and
   // avoids an extra render pass.
+  const isAllBlocks = selectedPlantationId === "all";
   const selectedPlantation = useMemo<Plantation | null>(
-    () => plantations.find((p) => p.id === selectedPlantationId) ?? plantations[0] ?? null,
-    [plantations, selectedPlantationId]
+    () =>
+      isAllBlocks
+        ? null
+        : plantations.find((p) => p.id === selectedPlantationId) ?? null,
+    [plantations, selectedPlantationId, isAllBlocks]
+  );
+  // `null` tells the query hooks to aggregate every block.
+  const activePlantationId = isAllBlocks ? null : selectedPlantationId;
+  const totalArea = useMemo(
+    () => plantations.reduce((sum, p) => sum + (Number(p.area_hectare) || 0), 0),
+    [plantations]
   );
 
   // Monthly filter state — default to current month (timezone-invariant, safe for SSR)
@@ -87,13 +98,13 @@ export default function DashboardPage() {
 
   // ── Data fetching via React Query (caching + dedup + stale-while-revalidate) ──
   const { data: monthEntries = [] } = useDashboardMonthEntries(
-    user?.id, selectedPlantation?.id, selectedYear, selectedMonth
+    user?.id, activePlantationId, selectedYear, selectedMonth
   );
-  const { data: teamLeaders = [] } = usePlantationTeamLeaders(user?.id, selectedPlantation?.id);
+  const { data: teamLeaders = [] } = usePlantationTeamLeaders(user?.id, activePlantationId);
   const { data: recentEntries = [] } = useDashboardRecentEntries(
-    user?.id, selectedPlantation?.id, selectedYear, selectedMonth
+    user?.id, activePlantationId, selectedYear, selectedMonth
   );
-  const { data: todayEntries = [] } = useTodayPulse(user?.id, selectedPlantation?.id);
+  const { data: todayEntries = [] } = useTodayPulse(user?.id, activePlantationId);
 
   const monthlyStats = useMemo<TodayStats>(() => {
     const allEntries = monthEntries;
@@ -246,43 +257,68 @@ export default function DashboardPage() {
                     <MapPin className="w-4 h-4" style={{ color: "var(--accent-primary)" }} />
                     <div className="text-left">
                       <div className="text-xs" style={{ color: "var(--text-secondary)" }}>{t("dashboard.currentPlantation")}</div>
-                      <div className="text-sm font-semibold" style={{ color: "var(--text-on-gradient)" }}>{selectedPlantation?.rancangan} - Block {selectedPlantation?.block}</div>
+                      <div className="text-sm font-semibold" style={{ color: "var(--text-on-gradient)" }}>
+                        {isAllBlocks
+                          ? `Semua Blok (${plantations.length})`
+                          : `${selectedPlantation?.rancangan} - Block ${selectedPlantation?.block}`}
+                      </div>
                     </div>
                     <ChevronDown className="w-4 h-4 text-theme/50" />
                   </button>
 
                   {showDropdown && (
                     <div className="absolute right-0 top-full mt-2 w-72 rounded-2xl overflow-hidden shadow-2xl bg-[var(--bg-card)] card-glow z-[var(--z-dropdown)]">
-                      {plantations.map((p) => (
-                        <button
-                          key={p.id}
-                          onClick={() => { setSelectedPlantationId(p.id); setShowDropdown(false); }}
-                          className="w-full flex items-center gap-3 px-4 py-3.5 text-left transition-all hover:bg-[var(--hover-subtle)] border-b last:border-b-0"
-                          style={{
-                            backgroundColor: selectedPlantation?.id === p.id ? "var(--accent-primary-light)" : "transparent",
-                            borderColor: "var(--border-subtle)",
-                          }}
-                        >
-                          <MapPin className="w-4 h-4 shrink-0" style={{ color: selectedPlantation?.id === p.id ? "var(--accent-primary)" : "rgba(255,255,255,0.3)" }} />
-                          <div>
-                            <div className="text-sm font-medium" style={{ color: selectedPlantation?.id === p.id ? "var(--accent-primary)" : "var(--text-primary)" }}>
-                              {p.rancangan} - Block {p.block}
-                            </div>
-                            <div className="text-xs" style={{ color: "var(--text-muted)" }}>
-                              Peringkat {p.peringkat}
-                            </div>
+                      <button
+                        onClick={() => { setSelectedPlantationId("all"); setShowDropdown(false); }}
+                        className="w-full flex items-center gap-3 px-4 py-3.5 text-left transition-all hover:bg-[var(--hover-subtle)] border-b"
+                        style={{
+                          backgroundColor: isAllBlocks ? "var(--accent-primary-light)" : "transparent",
+                          borderColor: "var(--border-subtle)",
+                        }}
+                      >
+                        <MapPin className="w-4 h-4 shrink-0" style={{ color: isAllBlocks ? "var(--accent-primary)" : "rgba(255,255,255,0.3)" }} />
+                        <div>
+                          <div className="text-sm font-medium" style={{ color: isAllBlocks ? "var(--accent-primary)" : "var(--text-primary)" }}>
+                            Semua Blok
                           </div>
-                        </button>
-                      ))}
+                          <div className="text-xs" style={{ color: "var(--text-muted)" }}>
+                            Gabungan {plantations.length} blok
+                          </div>
+                        </div>
+                      </button>
+                      {plantations.map((p) => {
+                        const active = !isAllBlocks && selectedPlantation?.id === p.id;
+                        return (
+                          <button
+                            key={p.id}
+                            onClick={() => { setSelectedPlantationId(p.id); setShowDropdown(false); }}
+                            className="w-full flex items-center gap-3 px-4 py-3.5 text-left transition-all hover:bg-[var(--hover-subtle)] border-b last:border-b-0"
+                            style={{
+                              backgroundColor: active ? "var(--accent-primary-light)" : "transparent",
+                              borderColor: "var(--border-subtle)",
+                            }}
+                          >
+                            <MapPin className="w-4 h-4 shrink-0" style={{ color: active ? "var(--accent-primary)" : "rgba(255,255,255,0.3)" }} />
+                            <div>
+                              <div className="text-sm font-medium" style={{ color: active ? "var(--accent-primary)" : "var(--text-primary)" }}>
+                                {p.rancangan} - Block {p.block}
+                              </div>
+                              <div className="text-xs" style={{ color: "var(--text-muted)" }}>
+                                Peringkat {p.peringkat}
+                              </div>
+                            </div>
+                          </button>
+                        );
+                      })}
                     </div>
                   )}
                 </div>
-              ) : selectedPlantation ? (
+              ) : plantations[0] ? (
                 <div className="flex items-center gap-3 px-5 py-3 rounded-2xl" style={{ backgroundColor: "var(--accent-primary-light)" }}>
                   <MapPin className="w-4 h-4" style={{ color: "var(--accent-primary)" }} />
                   <div className="text-right">
                     <div className="text-xs" style={{ color: "var(--text-secondary)" }}>Current Plantation</div>
-                    <div className="text-sm font-semibold" style={{ color: "var(--text-on-gradient)" }}>{selectedPlantation.rancangan} - Block {selectedPlantation.block}</div>
+                    <div className="text-sm font-semibold" style={{ color: "var(--text-on-gradient)" }}>{plantations[0].rancangan} - Block {plantations[0].block}</div>
                   </div>
                 </div>
               ) : null}
@@ -292,7 +328,7 @@ export default function DashboardPage() {
 
         <div className="p-4 sm:p-6 max-w-6xl mx-auto">
           {/* Today Pulse — promoted to a prominent daily signal strip */}
-          {selectedPlantation && (
+          {plantations.length > 0 && (
             <div className="card-glow rounded-2xl p-4 sm:p-5 mb-4 sm:mb-6" style={{ backgroundColor: "var(--bg-card)" }}>
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
                 <div className="flex items-center gap-3">
@@ -325,7 +361,15 @@ export default function DashboardPage() {
           )}
 
           {/* Compact Plantation Summary */}
-          {selectedPlantation && (
+          {isAllBlocks ? (
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm mb-4 sm:mb-6" style={{ color: "var(--text-secondary)" }}>
+              <span className="font-semibold text-theme">Semua Blok</span>
+              <span style={{ color: "var(--text-muted)" }}>·</span>
+              <span>{plantations.length} blok</span>
+              <span style={{ color: "var(--text-muted)" }}>·</span>
+              <span>{totalArea > 0 ? `${totalArea.toFixed(2)} ha` : "—"}</span>
+            </div>
+          ) : selectedPlantation ? (
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm mb-4 sm:mb-6" style={{ color: "var(--text-secondary)" }}>
               <span className="font-semibold text-theme">{selectedPlantation.rancangan}</span>
               <span style={{ color: "var(--text-muted)" }}>·</span>
@@ -335,7 +379,7 @@ export default function DashboardPage() {
               <span style={{ color: "var(--text-muted)" }}>·</span>
               <span>Peringkat {selectedPlantation.peringkat || "—"}</span>
             </div>
-          )}
+          ) : null}
 
           {/* Month Selector */}
           <div className="flex items-center justify-between mb-4 sm:mb-6">
@@ -410,7 +454,7 @@ export default function DashboardPage() {
           <div className="mb-4 sm:mb-6">
             <OtherWorksCard
               userId={user?.id}
-              plantationId={selectedPlantation?.id}
+              plantationId={activePlantationId}
               year={selectedYear}
               month={selectedMonth}
             />

@@ -32,12 +32,10 @@ export async function getAllUserPlantations(userId: string) {
   return data || [];
 }
 
-export async function getUserTeamLeaders(userId: string, plantationId: string) {
-  const { data } = await supabase
-    .from("team_leaders")
-    .select("*")
-    .eq("user_id", userId)
-    .eq("plantation_id", plantationId);
+export async function getUserTeamLeaders(userId: string, plantationId?: string | null) {
+  let query = supabase.from("team_leaders").select("*").eq("user_id", userId);
+  if (plantationId) query = query.eq("plantation_id", plantationId);
 
+  const { data } = await query;
   return data || [];
 }

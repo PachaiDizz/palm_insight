@@ -9,6 +9,11 @@ import {
   useOtherWorks,
   groupJobsByDate,
   jobDateKey,
+  deleteOtherWork,
+  restoreOtherWork,
+  readDeletedBackups,
+  pushDeletedBackup,
+  removeDeletedBackup,
 } from "@/lib/otherWorks";
 import DashboardLayout from "@/components/DashboardLayout";
 import JobCard from "@/components/kerja-lain/JobCard";
@@ -17,6 +22,7 @@ import BajaTripsDrawer from "@/components/kerja-lain/BajaTripsDrawer";
 import JobDetailDrawer from "@/components/kerja-lain/JobDetailDrawer";
 import { JOB_TYPES } from "@/components/kerja-lain/jobMeta";
 import Button from "@/components/ui/Button";
+import Modal from "@/components/ui/Modal";
 import Toast, { type ToastData } from "@/components/ui/Toast";
 import { Input, Select } from "@/components/ui/Input";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -31,6 +37,9 @@ import {
   CalendarClock,
   Activity,
   CheckCircle2,
+  Trash2,
+  RotateCcw,
+  X,
   type LucideIcon,
 } from "lucide-react";
 import type { OtherWork } from "@/types";
@@ -129,6 +138,9 @@ export default function KerjaLainPage() {
   const [editing, setEditing] = useState<OtherWork | null>(null);
   const [tripsJob, setTripsJob] = useState<OtherWork | null>(null);
   const [detailJob, setDetailJob] = useState<OtherWork | null>(null);
+  const [deleting, setDeleting] = useState<OtherWork | null>(null);
+  const [deleteBusy, setDeleteBusy] = useState(false);
+  const [backups, setBackups] = useState<OtherWork[]>(() => readDeletedBackups());
   const [toast, setToast] = useState<ToastData | null>(null);
 
   const scheduled = useMemo(() => works.filter((w) => w.status === "scheduled"), [works]);
@@ -174,6 +186,45 @@ export default function KerjaLainPage() {
     queryClient.invalidateQueries({ queryKey: ["otherWorks"] });
     queryClient.invalidateQueries({ queryKey: ["otherWorkCounts"] });
     setToast({ type: "success", message });
+  };
+
+  const refreshWorks = () => {
+    queryClient.invalidateQueries({ queryKey: ["otherWorks"] });
+    queryClient.invalidateQueries({ queryKey: ["otherWorkCounts"] });
+  };
+
+  const handleDelete = async () => {
+    if (!deleting) return;
+    setDeleteBusy(true);
+    try {
+      await deleteOtherWork(deleting.id);
+      // Keep a local backup so an accidental delete can still be undone.
+      setBackups(pushDeletedBackup(deleting));
+      refreshWorks();
+      setToast({ type: "success", message: "Kerja dipadam" });
+      setDeleting(null);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "GAGAL MEMADAM KERJA";
+      setToast({ type: "error", message: msg.toUpperCase() });
+    } finally {
+      setDeleteBusy(false);
+    }
+  };
+
+  const handleRestore = async (job: OtherWork) => {
+    try {
+      await restoreOtherWork(job);
+      setBackups(removeDeletedBackup(job.id));
+      refreshWorks();
+      setToast({ type: "success", message: "Kerja dipulihkan" });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "GAGAL MEMULIHKAN KERJA";
+      setToast({ type: "error", message: msg.toUpperCase() });
+    }
+  };
+
+  const discardBackup = (id: string) => {
+    setBackups(removeDeletedBackup(id));
   };
 
   const tabs: {
@@ -289,6 +340,53 @@ export default function KerjaLainPage() {
           >
             Gagal memuatkan data. Pastikan jadual `other_works` telah disediakan di
             Supabase (jalankan SQL migration).
+          </div>
+        )}
+
+        {/* Recently deleted (recoverable backup) */}
+        {backups.length > 0 && (
+          <div
+            className="mb-3 sm:mb-4 rounded-xl border p-3"
+            style={{
+              borderColor: "var(--accent-primary-border)",
+              backgroundColor: "var(--accent-primary-light)",
+            }}
+          >
+            <div className="flex items-center justify-between gap-2 mb-2">
+              <p
+                className="text-[11px] font-semibold uppercase tracking-wide"
+                style={{ color: "var(--accent-primary)" }}
+              >
+                Kerja dipadam baru-baru ini
+              </p>
+            </div>
+            <ul className="space-y-2">
+              {backups.slice(0, 3).map((job) => (
+                <li key={job.id} className="flex items-center gap-2 min-w-0">
+                  <span className="text-xs text-theme truncate flex-1 min-w-0">
+                    {job.title}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleRestore(job)}
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-1 rounded-lg transition-colors hover:bg-[var(--hover-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] shrink-0"
+                    style={{ color: "var(--accent-primary)" }}
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    Pulihkan
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => discardBackup(job.id)}
+                    aria-label={`Buang sandaran ${job.title}`}
+                    className="p-1 rounded-lg transition-colors hover:bg-[var(--hover-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] shrink-0"
+                    style={{ color: "var(--text-muted)" }}
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </li>
+              ))}
+            </ul>
           </div>
         )}
 
@@ -408,7 +506,7 @@ export default function KerjaLainPage() {
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
               {filteredScheduled.map((job) => (
-                <JobCard key={job.id} job={job} onEdit={openEdit} onOpenTrips={setTripsJob} onView={setDetailJob} />
+                <JobCard key={job.id} job={job} onEdit={openEdit} onOpenTrips={setTripsJob} onView={setDetailJob} onDelete={setDeleting} />
               ))}
             </div>
           )
@@ -418,7 +516,7 @@ export default function KerjaLainPage() {
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
               {running.map((job) => (
-                <JobCard key={job.id} job={job} onEdit={openEdit} onOpenTrips={setTripsJob} onView={setDetailJob} />
+                <JobCard key={job.id} job={job} onEdit={openEdit} onOpenTrips={setTripsJob} onView={setDetailJob} onDelete={setDeleting} />
               ))}
             </div>
           )
@@ -437,7 +535,7 @@ export default function KerjaLainPage() {
                   </h2>
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
                     {group.items.map((job) => (
-                      <JobCard key={job.id} job={job} onEdit={openEdit} onOpenTrips={setTripsJob} onView={setDetailJob} />
+                      <JobCard key={job.id} job={job} onEdit={openEdit} onOpenTrips={setTripsJob} onView={setDetailJob} onDelete={setDeleting} />
                     ))}
                   </div>
                 </section>
@@ -449,11 +547,57 @@ export default function KerjaLainPage() {
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
             {filteredAll.map((job) => (
-              <JobCard key={job.id} job={job} onEdit={openEdit} onOpenTrips={setTripsJob} onView={setDetailJob} />
+              <JobCard key={job.id} job={job} onEdit={openEdit} onOpenTrips={setTripsJob} onView={setDetailJob} onDelete={setDeleting} />
             ))}
           </div>
         )}
       </div>
+
+      {deleting && (
+        <Modal
+          open
+          onClose={() => (deleteBusy ? undefined : setDeleting(null))}
+          title="Padam Kerja"
+          size="sm"
+          footer={
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => setDeleting(null)}
+                disabled={deleteBusy}
+              >
+                Batal
+              </Button>
+              <Button
+                type="button"
+                variant="danger"
+                onClick={handleDelete}
+                loading={deleteBusy}
+              >
+                <Trash2 className="w-4 h-4" />
+                Padam
+              </Button>
+            </div>
+          }
+        >
+          <div className="flex items-start gap-3">
+            <div
+              className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
+              style={{ backgroundColor: "var(--accent-red-light)", color: "var(--accent-red)" }}
+            >
+              <Trash2 className="w-5 h-5" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-sm text-theme font-medium">{deleting.title}</p>
+              <p className="text-xs mt-1" style={{ color: "var(--text-muted)" }}>
+                Kerja ini akan dipadam. Sandaran disimpan sebentar, jadi anda
+                masih boleh memulihkannya jika tersilap.
+              </p>
+            </div>
+          </div>
+        </Modal>
+      )}
 
       {formOpen && (
         <JobFormDrawer
