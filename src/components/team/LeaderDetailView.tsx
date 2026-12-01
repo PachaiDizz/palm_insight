@@ -200,7 +200,7 @@ export default function LeaderDetailView({
               <div className="min-w-0 flex-1">
                 <div className="text-[10px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-secondary)" }}>{t("entry.from")}</div>
                 <div className="text-sm font-semibold truncate" style={{ color: detailView.dateFrom ? "var(--text-primary)" : "var(--text-secondary)" }}>
-                  {detailView.dateFrom ? fmtDate(detailView.dateFrom) : "dd/mm/yyyy"}
+                  {detailView.dateFrom ? fmtDate(detailView.dateFrom) : t("entry.selectDate")}
                 </div>
               </div>
               <input
@@ -228,7 +228,7 @@ export default function LeaderDetailView({
               <div className="min-w-0 flex-1">
                 <div className="text-[10px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-secondary)" }}>{t("entry.to")}</div>
                 <div className="text-sm font-semibold truncate" style={{ color: detailView.dateTo ? "var(--text-primary)" : "var(--text-secondary)" }}>
-                  {detailView.dateTo ? fmtDate(detailView.dateTo) : "dd/mm/yyyy"}
+                  {detailView.dateTo ? fmtDate(detailView.dateTo) : t("entry.selectDate")}
                 </div>
               </div>
               <input

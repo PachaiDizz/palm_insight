@@ -96,6 +96,7 @@ const translations = {
     "entry.dateRange": "Date Range",
     "entry.from": "From",
     "entry.to": "To",
+    "entry.selectDate": "Select date",
 
     // Detail view
     "detail.workingDays": "Working Days",
@@ -493,6 +494,7 @@ const translations = {
     "entry.dateRange": "Julat Tarikh",
     "entry.from": "Dari",
     "entry.to": "Ke",
+    "entry.selectDate": "Pilih tarikh",
 
     // Detail view
     "detail.workingDays": "Hari Bekerja",
