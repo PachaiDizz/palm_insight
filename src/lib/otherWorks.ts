@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "./supabaseClient";
 import { getMonthRange, toLocalDateKey } from "./date";
-import { OtherWorkSchema } from "./schemas";
+import { OtherWorkSchema, OTHER_WORK_STATUSES } from "./schemas";
 import type { OtherWork } from "@/types";
 
 export interface OtherWorkCounts {
@@ -26,7 +26,39 @@ export async function fetchOtherWorks(
 
   const { data, error } = await query;
   if (error) throw error;
-  return OtherWorkSchema.array().parse(data ?? []);
+  // Validate per row so a single malformed/legacy record can't blank the
+  // entire list. Invalid rows are kept with safe defaults instead.
+  const rows = (data ?? []) as Record<string, unknown>[];
+  const parsed: OtherWork[] = [];
+  for (const row of rows) {
+    const result = OtherWorkSchema.safeParse(row);
+    if (result.success) {
+      parsed.push(result.data);
+      continue;
+    }
+    if (process.env.NODE_ENV !== "production") {
+      console.warn("Skipping invalid other_work row", result.error.issues, row);
+    }
+    const fallbackStatus = OTHER_WORK_STATUSES.includes(
+      row.status as (typeof OTHER_WORK_STATUSES)[number]
+    )
+      ? (row.status as OtherWork["status"])
+      : "scheduled";
+    parsed.push({
+      ...(row as unknown as OtherWork),
+      status: fallbackStatus,
+      progress: Number(row.progress) || 0,
+      worker_count: Number(row.worker_count) || 0,
+      block_id: (row.block_id as string | null) ?? null,
+      team_id: (row.team_id as string | null) ?? null,
+      details: (row.details as Record<string, unknown> | null) ?? null,
+      started_at: (row.started_at as string | null) ?? null,
+      ended_at: (row.ended_at as string | null) ?? null,
+      notes: (row.notes as string | null) ?? null,
+      plantations: (row.plantations as OtherWork["plantations"]) ?? null,
+    });
+  }
+  return parsed;
 }
 
 export async function fetchOtherWorkCounts(

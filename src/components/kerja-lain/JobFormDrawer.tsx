@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
 import { Textarea } from "@/components/ui/Input";
@@ -312,7 +313,7 @@ const selectClass =
 interface JobFormDrawerProps {
   open: boolean;
   onClose: () => void;
-  onSaved: (message: string) => void;
+  onSaved: (message: string, saved?: { status: OtherWorkStatus; isNew: boolean }) => void;
   plantations: Plantation[];
   defaultPlantationId?: string;
   editing?: OtherWork | null;
@@ -329,6 +330,7 @@ export default function JobFormDrawer({
   onToast,
 }: JobFormDrawerProps) {
   const { user } = useAuth();
+  const queryClient = useQueryClient();
 
   const initialType: OtherWorkType = editing?.type ?? "membaja";
 
@@ -454,9 +456,16 @@ export default function JobFormDrawer({
       notes: notes.trim() ? notes.trim().toUpperCase() : null,
     };
 
+    const newId =
+      typeof crypto !== "undefined" && "randomUUID" in crypto
+        ? crypto.randomUUID()
+        : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+
     const { error } = editing
       ? await supabase.from("other_works").update(payload).eq("id", editing.id)
-      : await supabase.from("other_works").insert({ ...payload, created_by: user.id });
+      : await supabase
+          .from("other_works")
+          .insert({ id: newId, ...payload, created_by: user.id });
 
     setSaving(false);
 
@@ -487,7 +496,45 @@ export default function JobFormDrawer({
     }
     if (optionEntries.length > 0) void persistWorkOptions(optionEntries, plantationId);
 
-    onSaved(editing ? "Kerja dikemas kini" : "Kerja ditambah");
+    // Optimistically place the new job in the cache so it shows immediately,
+    // even if the realtime subscription or a refetch is slow/unavailable.
+    if (!editing && user) {
+      const optimistic: OtherWork = {
+        id: newId,
+        plantation_id: plantationId,
+        block_id: null,
+        team_id: null,
+        type,
+        title: finalTitle,
+        status,
+        progress: finalProgress,
+        worker_count: Math.max(0, Math.round(workerCount)),
+        details: detailData,
+        started_at: payload.started_at,
+        ended_at: payload.ended_at,
+        notes: payload.notes,
+        created_by: user.id,
+        created_at: new Date().toISOString(),
+        plantations:
+          plantations.find((p) => p.id === plantationId) ?? null,
+      };
+      const specificKey = plantationId ? plantationId : "all";
+      for (const key of [
+        ["otherWorks", user.id, specificKey],
+        ["otherWorks", user.id, "all"],
+      ]) {
+        queryClient.setQueryData<OtherWork[]>(key, (old) => {
+          const list = old ?? [];
+          if (list.some((j) => j.id === optimistic.id)) return list;
+          return [optimistic, ...list];
+        });
+      }
+    }
+
+    onSaved(editing ? "Kerja dikemas kini" : "Kerja ditambah", {
+      status,
+      isNew: !editing,
+    });
     onClose();
   };
 

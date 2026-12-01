@@ -42,7 +42,7 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
-import type { OtherWork } from "@/types";
+import type { OtherWork, OtherWorkStatus } from "@/types";
 
 type Tab = "all" | "scheduled" | "running" | "completed";
 
@@ -182,9 +182,26 @@ export default function KerjaLainPage() {
     setEditing(job);
     setFormOpen(true);
   };
-  const handleSaved = (message: string) => {
+  const handleSaved = (
+    message: string,
+    saved?: { status: OtherWorkStatus; isNew: boolean }
+  ) => {
     queryClient.invalidateQueries({ queryKey: ["otherWorks"] });
     queryClient.invalidateQueries({ queryKey: ["otherWorkCounts"] });
+    if (saved?.isNew) {
+      // Jump straight to the tab that contains the newly saved work so it is
+      // never "hidden" on another status tab.
+      const nextTab: Tab =
+        saved.status === "scheduled" ||
+        saved.status === "running" ||
+        saved.status === "completed"
+          ? saved.status
+          : "all";
+      setTab(nextTab);
+      setFilterType("all");
+      setFromDate("");
+      setToDate("");
+    }
     setToast({ type: "success", message });
   };
 
@@ -340,6 +357,9 @@ export default function KerjaLainPage() {
           >
             Gagal memuatkan data. Pastikan jadual `other_works` telah disediakan di
             Supabase (jalankan SQL migration).
+            {worksError instanceof Error && worksError.message ? (
+              <span className="block mt-1 normal-case opacity-80">{worksError.message}</span>
+            ) : null}
           </div>
         )}
 
