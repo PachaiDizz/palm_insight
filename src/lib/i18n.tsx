@@ -113,6 +113,10 @@ const translations = {
     "detail.clearDateRange": "Clear date range",
     "detail.editEntry": "Edit entry",
     "detail.deleteEntry": "Delete entry",
+    "detail.periodSummary": "Period Summary",
+    "detail.summaryTemplate": "{entries} entries · {workDays} work days · {bunches} bunches · {tons} tons",
+    "detail.notesSummary": "Notes & Highlights",
+    "detail.noNotes": "No notes recorded for this period.",
 
     // Status
     "status.work": "Work",
@@ -503,6 +507,10 @@ const translations = {
     "detail.clearDateRange": "Padam julat tarikh",
     "detail.editEntry": "Edit entri",
     "detail.deleteEntry": "Padam entri",
+    "detail.periodSummary": "Ringkasan Tempoh",
+    "detail.summaryTemplate": "{entries} entri · {workDays} hari bekerja · {bunches} tandan · {tons} tan",
+    "detail.notesSummary": "Nota & Sorotan",
+    "detail.noNotes": "Tiada nota direkodkan untuk tempoh ini.",
 
     // Status
     "status.work": "Bekerja",

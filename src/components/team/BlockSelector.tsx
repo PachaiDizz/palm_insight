@@ -72,17 +72,17 @@ export default function BlockSelector({ plantations, teamLeaders, blockLastEntri
                     {lCount} {lCount !== 1 ? t("team.leaders") : t("team.leader")}
                   </span>
                 </div>
-                <div className="text-xs uppercase tracking-wider mb-1" style={{ color: "var(--text-muted)" }}>
+                <div className="text-sm uppercase tracking-wider mb-1.5 font-medium" style={{ color: "var(--text-muted)" }}>
                   {p.rancangan}, Peringkat {p.peringkat}
                 </div>
-                <div className="text-2xl font-bold text-theme">
-                  Block {p.block}
+                <div className="text-2xl sm:text-3xl font-bold tracking-tight text-theme">
+                  BLOCK {p.block}
                 </div>
-                <div className="mt-3 space-y-1">
-                  <div className="text-xs" style={{ color: "var(--text-muted)" }}>
+                <div className="mt-3 space-y-1.5">
+                  <div className="text-sm" style={{ color: "var(--text-muted)" }}>
                     {blockLastEntries[p.id] ? `${t("team.lastEntry")} ${blockLastEntries[p.id]}` : t("team.noEntries")}
                   </div>
-                  <div className="text-xs" style={{ color: "var(--text-muted)" }}>
+                  <div className="text-sm" style={{ color: "var(--text-muted)" }}>
                     {t("team.workersToday")} {blockWorkersToday[p.id] ?? 0}
                   </div>
                 </div>

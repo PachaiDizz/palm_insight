@@ -80,11 +80,11 @@ export default function LeaderOrgChart({
             <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center mx-auto mb-3 bg-[var(--accent-subtle)]">
               <MapPin className="w-5 h-5 sm:w-6 sm:h-6 text-[var(--accent-primary)]" />
             </div>
-            <div className="text-[10px] sm:text-sm uppercase tracking-wider mb-2 text-[var(--text-muted)]">
+            <div className="text-xs sm:text-sm uppercase tracking-wider mb-2 text-[var(--text-secondary)]">
               {selectedPlantation.rancangan}, Peringkat {selectedPlantation.peringkat}
             </div>
-            <div className="text-2xl sm:text-3xl font-bold text-theme">
-              Block {selectedPlantation.block}
+            <div className="text-2xl sm:text-3xl font-bold tracking-tight text-theme">
+              BLOCK {selectedPlantation.block}
             </div>
             <div className="text-sm mt-3 text-[var(--text-muted)]">
               {sortedLeaders.length} {sortedLeaders.length !== 1 ? t("team.leaders") : t("team.leader")}
@@ -140,7 +140,7 @@ export default function LeaderOrgChart({
               />
             )}
 
-            <div className="pt-5 flex flex-col md:flex-row items-center justify-center gap-6 md:gap-10">
+            <div className="pt-5 flex flex-col md:flex-row items-stretch md:items-center justify-center gap-4 sm:gap-6 md:gap-10">
               {sortedLeaders.map((leader, idx) => {
                 const latest = latestEntries[leader.id];
                 const totalWorkers = latest?.work_status === "work" ? (latest.num_workers ?? 0) : 0;
@@ -152,7 +152,7 @@ export default function LeaderOrgChart({
                     variants={leaderCardVariants}
                     initial="hidden"
                     animate="visible"
-                    whileHover={{ scale: 1.02, backgroundColor: "rgba(245,158,11,0.06)" }}
+                    whileHover={{ scale: 1.01, backgroundColor: "rgba(245,158,11,0.06)" }}
                     className="flex flex-col items-center shrink-0 w-full max-w-full md:max-w-[420px]"
                   >
                     {/* Vertical stub from horizontal line to card — hidden on mobile */}
@@ -167,52 +167,55 @@ export default function LeaderOrgChart({
                       />
                     </svg>
 
-                    <div className="card-glow w-full rounded-2xl p-3 sm:p-8 bg-[var(--bg-card)]">
-                      <div className="flex items-center justify-between mb-4 sm:mb-6">
-                        <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+                    <div className="card-glow w-full rounded-2xl p-4 sm:p-8 bg-[var(--bg-card)]">
+                      <div className="flex items-start justify-between gap-3 mb-4">
+                        <div className="flex items-center gap-3 min-w-0">
                           <div className="w-11 h-11 sm:w-14 sm:h-14 rounded-xl flex items-center justify-center bg-[rgba(245,158,11,0.12)] shrink-0">
                             <svg className="w-5 h-5 sm:w-7 sm:h-7 text-[var(--accent-primary)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                           </div>
                           <div className="min-w-0">
-                            <div className="text-sm sm:text-base font-semibold text-theme truncate">{leader.name}</div>
+                            <div className="inline-flex items-center rounded-md px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider mb-1 bg-[var(--accent-subtle)] text-[var(--accent-primary)]">
+                              Gang {String(idx + 1).padStart(2, "0")}
+                            </div>
+                            <div className="text-base sm:text-lg font-semibold text-theme truncate leading-tight">{leader.name}</div>
                             {leader.phone && (
                               <div className="flex items-center gap-1 mt-1">
-<Phone className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[var(--text-muted)] shrink-0" />
-                                  <span className="text-xs sm:text-sm text-[var(--text-muted)] truncate">{leader.phone}</span>
-                                </div>
-                              )}
-                            </div>
+                                <Phone className="w-3.5 h-3.5 text-[var(--text-secondary)] shrink-0" />
+                                <span className="text-xs sm:text-sm text-[var(--text-secondary)] truncate">{leader.phone}</span>
+                              </div>
+                            )}
                           </div>
+                        </div>
                         <button
                           onClick={() => onDeleteLeader(leader.id)}
                           aria-label={`Remove ${leader.name}`}
                           disabled={deletingId === leader.id}
-                          className="p-2 rounded-lg hover:bg-white/10 transition-colors text-[var(--text-muted)] shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
+                          className="p-2 rounded-lg hover:bg-white/10 transition-colors text-[var(--text-secondary)] shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
                       </div>
 
                       <div className="grid grid-cols-2 gap-2 sm:gap-4 mb-4 sm:mb-6">
-                        <div className="p-2.5 sm:p-4 rounded-xl bg-[rgba(245,158,11,0.08)]">
-                          <div className="text-[10px] sm:text-sm mb-1 text-[var(--text-muted)]">{t("team.totalWorkers")}</div>
-                          <div className="text-sm sm:text-lg font-bold text-theme">{totalWorkers}</div>
+                        <div className="p-3 rounded-xl bg-[rgba(245,158,11,0.1)]">
+                          <div className="text-[11px] sm:text-sm mb-1 font-medium text-[var(--text-secondary)]">{t("team.totalWorkers")}</div>
+                          <div className="text-lg sm:text-lg font-bold text-theme">{totalWorkers}</div>
                         </div>
-                        <div className="p-2.5 sm:p-4 rounded-xl bg-[var(--accent-purple-light)]">
-                          <div className="text-[10px] sm:text-sm mb-1 text-[var(--text-muted)]">{t("team.additional")}</div>
-                          <div className="text-sm sm:text-lg font-bold text-theme">0</div>
+                        <div className="p-3 rounded-xl bg-[var(--accent-purple-light)]">
+                          <div className="text-[11px] sm:text-sm mb-1 font-medium text-[var(--text-secondary)]">{t("team.additional")}</div>
+                          <div className="text-lg sm:text-lg font-bold text-theme">0</div>
                         </div>
-                        <div className="p-2.5 sm:p-4 rounded-xl bg-[var(--accent-amber-light)]">
-                          <div className="text-[10px] sm:text-sm mb-1 text-[var(--text-muted)]">{t("team.totalLots")}</div>
-                          <div className="text-sm sm:text-lg font-bold text-theme uppercase">{totalLots}</div>
+                        <div className="p-3 rounded-xl bg-[var(--accent-amber-light)]">
+                          <div className="text-[11px] sm:text-sm mb-1 font-medium text-[var(--text-secondary)]">{t("team.totalLots")}</div>
+                          <div className="text-lg sm:text-lg font-bold text-theme uppercase">{totalLots}</div>
                         </div>
-                        <div className="p-2.5 sm:p-4 rounded-xl bg-[var(--accent-blue-light)]">
-                          <div className="text-[10px] sm:text-sm mb-1 text-[var(--text-muted)]">{t("team.looseFruit")}</div>
-                          <div className="text-sm sm:text-lg font-bold text-theme">0</div>
+                        <div className="p-3 rounded-xl bg-[var(--accent-blue-light)]">
+                          <div className="text-[11px] sm:text-sm mb-1 font-medium text-[var(--text-secondary)]">{t("team.looseFruit")}</div>
+                          <div className="text-lg sm:text-lg font-bold text-theme">0</div>
                         </div>
                       </div>
 
-                      <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
+                      <div className="flex flex-row gap-2 sm:gap-3">
                         <motion.button
                           whileHover={{ scale: 1.03, backgroundColor: "rgba(245,158,11,0.18)" }}
                           whileTap={{ scale: 0.97 }}

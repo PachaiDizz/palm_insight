@@ -1,6 +1,6 @@
 "use client";
 import { motion } from "framer-motion";
-import { Users, Phone, MapPin, Edit2, Trash2, AlertCircle, BarChart3, TrendingUp, ChevronLeft, Calendar, ChevronDown, Truck } from "lucide-react";
+import { Users, Phone, MapPin, Edit2, Trash2, AlertCircle, BarChart3, TrendingUp, ChevronLeft, Calendar, ChevronDown, Truck, Sparkles, MessageSquare } from "lucide-react";
 import { TeamLeader, DailyEntry } from "@/types";
 import { useI18n } from "@/lib/i18n";
 
@@ -50,6 +50,9 @@ export default function LeaderDetailView({
 }: LeaderDetailViewProps) {
   const { t } = useI18n();
   const plantation = leader.plantations;
+  const notesEntries = detailFilteredEntries
+    .filter((e) => e.notes && e.notes.trim())
+    .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
 
   return (
     <motion.div
@@ -115,7 +118,7 @@ export default function LeaderDetailView({
             <div className="absolute -top-6 -right-6 w-24 h-24 rounded-full opacity-20 blur-xl" style={{ backgroundColor: s.color }} />
             <div className="relative z-10">
               <div className="flex items-center justify-between mb-2 sm:mb-3">
-                <span className="text-[10px] sm:text-xs font-medium uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>{s.label}</span>
+                <span className="text-[11px] sm:text-xs font-medium uppercase tracking-wider" style={{ color: "var(--text-secondary)" }}>{s.label}</span>
                 <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center" style={{ backgroundColor: s.bg }}>
                   <s.icon className="w-3.5 h-3.5 sm:w-4 sm:h-4" style={{ color: s.color }} />
                 </div>
@@ -134,11 +137,50 @@ export default function LeaderDetailView({
           { label: t("detail.avgWorkersDay"), value: detailStats.avgWorkers, color: "var(--accent-blue)" },
         ].map((s) => (
           <div key={s.label} className="card-glow rounded-2xl p-4 sm:p-5" style={{ backgroundColor: "var(--bg-card)" }}>
-            <div className="text-xs font-medium uppercase tracking-wider mb-2" style={{ color: "var(--text-muted)" }}>{s.label}</div>
+            <div className="text-xs font-medium uppercase tracking-wider mb-2" style={{ color: "var(--text-secondary)" }}>{s.label}</div>
             <div className="text-xl sm:text-2xl font-bold" style={{ color: s.color }}>{s.value}</div>
           </div>
         ))}
       </div>
+
+      {/* Period Summary & Notes */}
+      {detailFilteredEntries.length > 0 && (
+        <div className="card-glow rounded-2xl p-4 sm:p-5 mb-4 sm:mb-6" style={{ backgroundColor: "var(--bg-card)" }}>
+          <div className="flex items-center gap-2 mb-2">
+            <Sparkles className="w-4 h-4" style={{ color: "var(--accent-primary)" }} />
+            <h3 className="card-title text-sm text-theme">{t("detail.periodSummary")}</h3>
+          </div>
+          <p className="text-sm font-medium text-theme">
+            {t("detail.summaryTemplate", {
+              entries: detailFilteredEntries.length,
+              workDays: detailStats.workDays,
+              bunches: detailStats.totalBunches,
+              tons: Number(detailStats.totalTons).toFixed(2),
+            })}
+          </p>
+
+          <div className="mt-4 pt-4" style={{ borderTop: "1px solid var(--border-default)" }}>
+            <div className="flex items-center gap-2 mb-2">
+              <MessageSquare className="w-4 h-4" style={{ color: "var(--accent-primary)" }} />
+              <h4 className="text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--text-secondary)" }}>{t("detail.notesSummary")}</h4>
+            </div>
+            {notesEntries.length === 0 ? (
+              <p className="text-sm" style={{ color: "var(--text-secondary)" }}>{t("detail.noNotes")}</p>
+            ) : (
+              <ul className="space-y-2">
+                {notesEntries.map((e) => (
+                  <li key={e.id} className="flex items-start gap-2.5">
+                    <span className="shrink-0 mt-0.5 px-2 py-0.5 rounded-md text-[11px] font-semibold" style={{ backgroundColor: "var(--accent-subtle)", color: "var(--accent-primary)" }}>
+                      {e.date ? e.date.split("-").reverse().join("/") : "-"}
+                    </span>
+                    <span className="text-sm text-theme break-words">{e.notes}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Month Navigation & Date Filter */}
       <div className="card-glow rounded-2xl p-3 sm:p-4 mb-4 sm:mb-6" style={{ backgroundColor: "var(--bg-card)" }}>
@@ -230,7 +272,7 @@ export default function LeaderDetailView({
               <thead>
                 <tr className="border-b" style={{ borderColor: "var(--border-default)" }}>
                   {[["#", "center"], ["Date", "left"], ["Status", "left"], ["Workers", "right"], ["Lot", "left"], ["Bunches", "right"], ["Tons", "right"], ["Backlogs", "right"], ["Notes", "left"], ["Actions", "center"]].map(([h, a]) => (
-                    <th key={h as string} className={`text-${a} px-4 py-3 text-xs font-semibold uppercase tracking-wider`} style={{ color: "var(--text-muted)" }}>{h}</th>
+                    <th key={h as string} className={`text-${a} px-4 py-3 text-xs font-semibold uppercase tracking-wider`} style={{ color: "var(--text-secondary)" }}>{h}</th>
                   ))}
                 </tr>
               </thead>
@@ -252,7 +294,7 @@ export default function LeaderDetailView({
                       <td className="px-4 py-3 text-sm text-right" style={{ color: "var(--text-secondary)" }}>{isNoWork ? "-" : (e.bunches ?? "-")}</td>
                       <td className="px-4 py-3 text-sm font-medium text-theme text-right">{e.tons != null && e.tons !== 0 ? Number(e.tons).toFixed(2) : "-"}</td>
                       <td className="px-4 py-3 text-sm text-right" style={{ color: "var(--text-secondary)" }}>{isNoWork ? "-" : (e.backlogs || "-")}</td>
-                      <td className="px-4 py-3 text-sm truncate max-w-[200px]" style={{ color: "var(--text-muted)" }}>{e.notes || "-"}</td>
+                      <td className="px-4 py-3 text-sm truncate max-w-[200px]" style={{ color: "var(--text-secondary)" }}>{e.notes || "-"}</td>
                       <td className="px-4 py-3">
                         <div className="flex items-center justify-center gap-1">
                           <button onClick={() => onEditEntry(e)} className="w-7 h-7 flex items-center justify-center rounded-lg transition-colors hover:bg-white/10" style={{ color: "var(--accent-blue)" }} title="Edit" aria-label="Edit entry">
@@ -289,12 +331,12 @@ export default function LeaderDetailView({
                       </div>
                     </div>
                     <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs" style={{ color: "var(--text-secondary)" }}>
-                      <div className="flex justify-between"><span style={{ color: "var(--text-muted)" }}>{t("entry.workers")}</span><span className="font-medium text-theme">{isNoWork ? "-" : (e.num_workers ?? "-")}</span></div>
-                      <div className="flex justify-between"><span style={{ color: "var(--text-muted)" }}>{t("entry.lot")}</span><span className="font-medium text-theme">{isNoWork ? "-" : (e.lot || "-")}</span></div>
-                      <div className="flex justify-between"><span style={{ color: "var(--text-muted)" }}>{t("entry.bunches")}</span><span className="font-medium text-theme">{isNoWork ? "-" : (e.bunches ?? "-")}</span></div>
-                      <div className="flex justify-between"><span style={{ color: "var(--text-muted)" }}>{t("entry.tons")}</span><span className="font-medium text-theme">{e.tons != null && e.tons !== 0 ? Number(e.tons).toFixed(2) : "-"}</span></div>
-                      <div className="flex justify-between"><span style={{ color: "var(--text-muted)" }}>{t("entry.backlogs")}</span><span className="font-medium text-theme">{isNoWork ? "-" : (e.backlogs || "-")}</span></div>
-                      {e.notes && <div className="col-span-2 truncate mt-1" style={{ color: "var(--text-muted)" }}>{e.notes}</div>}
+                      <div className="flex justify-between"><span style={{ color: "var(--text-secondary)" }}>{t("entry.workers")}</span><span className="font-medium text-theme">{isNoWork ? "-" : (e.num_workers ?? "-")}</span></div>
+                      <div className="flex justify-between"><span style={{ color: "var(--text-secondary)" }}>{t("entry.lot")}</span><span className="font-medium text-theme">{isNoWork ? "-" : (e.lot || "-")}</span></div>
+                      <div className="flex justify-between"><span style={{ color: "var(--text-secondary)" }}>{t("entry.bunches")}</span><span className="font-medium text-theme">{isNoWork ? "-" : (e.bunches ?? "-")}</span></div>
+                      <div className="flex justify-between"><span style={{ color: "var(--text-secondary)" }}>{t("entry.tons")}</span><span className="font-medium text-theme">{e.tons != null && e.tons !== 0 ? Number(e.tons).toFixed(2) : "-"}</span></div>
+                      <div className="flex justify-between"><span style={{ color: "var(--text-secondary)" }}>{t("entry.backlogs")}</span><span className="font-medium text-theme">{isNoWork ? "-" : (e.backlogs || "-")}</span></div>
+                      {e.notes && <div className="col-span-2 mt-1.5 pt-1.5 break-words" style={{ color: "var(--text-primary)", borderTop: "1px solid var(--border-subtle)" }}>{e.notes}</div>}
                     </div>
                   </div>
                 );
