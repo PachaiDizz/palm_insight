@@ -13,11 +13,14 @@ import { getAllUserPlantations } from "@/lib/onboarding";
 import { Plantation } from "@/types";
 import ExportHarvestingModal from "@/components/ExportHarvestingModal";
 import { useI18n } from "@/lib/i18n";
+import { usePwaInstall } from "@/hooks/usePwaInstall";
 
 export default function SettingsPage() {
   const { user, profile, fetchProfile } = useAuth();
   const { theme, setTheme } = useTheme();
   const { locale, setLocale, t } = useI18n();
+  const { canPrompt, isInstalled, isIOS, install } = usePwaInstall();
+  const [installing, setInstalling] = useState(false);
   const [importing, setImporting] = useState(false);
   const [deleteMessage, setDeleteMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
@@ -453,6 +456,49 @@ export default function SettingsPage() {
                     MS
                   </button>
                 </div>
+              </div>
+            </div>
+          </section>
+
+          {/* ===== Install App Section ===== */}
+          <section>
+            <h2 className="card-title text-sm uppercase tracking-wider mb-3" style={{ color: "var(--accent-primary)" }}>{t("settings.installApp")}</h2>
+            <div className="card-glow rounded-2xl p-4 sm:p-5" style={{ backgroundColor: "var(--bg-card)" }}>
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style={{ backgroundColor: "rgba(34,197,94,0.15)" }}>
+                    <Download className="w-5 h-5" style={{ color: "var(--accent-green)" }} />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-sm font-medium text-theme">{t("settings.installApp")}</div>
+                    <div className="text-xs mt-0.5" style={{ color: "var(--text-secondary)" }}>
+                      {isInstalled
+                        ? t("settings.installed")
+                        : isIOS
+                          ? t("settings.iosInstallHint")
+                          : canPrompt
+                            ? t("settings.installDesc")
+                            : t("settings.installUnavailable")}
+                    </div>
+                  </div>
+                </div>
+                {isInstalled ? (
+                  <CheckCircle className="w-5 h-5 shrink-0" style={{ color: "var(--accent-green)" }} />
+                ) : !isIOS && canPrompt ? (
+                  <button
+                    onClick={async () => {
+                      setInstalling(true);
+                      await install();
+                      setInstalling(false);
+                    }}
+                    disabled={installing}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-medium transition-all shrink-0 disabled:opacity-60"
+                    style={{ background: "linear-gradient(to right, #f59e0b, #d97706)", color: "var(--text-on-accent)" }}
+                  >
+                    <Download className="w-4 h-4" />
+                    {installing ? t("settings.installing") : t("settings.installBtn")}
+                  </button>
+                ) : null}
               </div>
             </div>
           </section>
