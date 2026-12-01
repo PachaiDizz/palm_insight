@@ -1,6 +1,7 @@
 "use client";
+import { useRef } from "react";
 import { motion } from "framer-motion";
-import { Users, Phone, MapPin, Edit2, Trash2, AlertCircle, BarChart3, TrendingUp, ChevronLeft, Calendar, ChevronDown, Truck } from "lucide-react";
+import { Users, Phone, MapPin, Edit2, Trash2, AlertCircle, BarChart3, TrendingUp, ChevronLeft, Calendar, ChevronDown, Truck, ArrowRight, X } from "lucide-react";
 import { TeamLeader, DailyEntry } from "@/types";
 import { useI18n } from "@/lib/i18n";
 
@@ -50,6 +51,15 @@ export default function LeaderDetailView({
 }: LeaderDetailViewProps) {
   const { t } = useI18n();
   const plantation = leader.plantations;
+  const fromRef = useRef<HTMLInputElement>(null);
+  const toRef = useRef<HTMLInputElement>(null);
+
+  const fmtDate = (v: string) => {
+    if (!v) return "";
+    const d = new Date(`${v}T00:00:00`);
+    if (Number.isNaN(d.getTime())) return v;
+    return d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+  };
 
   return (
     <motion.div
@@ -178,34 +188,68 @@ export default function LeaderDetailView({
             {detailFilteredEntries.length} {t("detail.entries")}
           </span>
         </div>
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-end gap-2 sm:gap-3 pt-3" style={{ borderTop: "1px solid rgba(245,158,11,0.12)" }}>
-          <div className="flex-1">
-            <label className="block text-xs mb-1" style={{ color: "var(--text-muted)" }}>{t("entry.from")}</label>
-            <input
-              type="date"
-              value={detailView.dateFrom}
-              onChange={(e) => detailViewDispatch({ type: "SET", field: "dateFrom", value: e.target.value })}
-              className="w-full px-3 py-2 rounded border text-xs sm:text-sm text-theme outline-none cursor-pointer"
-              style={{ backgroundColor: "var(--bg-base)", borderColor: "var(--border-default)" }}
-            />
-          </div>
-          <div className="flex-1">
-            <label className="block text-xs mb-1" style={{ color: "var(--text-muted)" }}>{t("entry.to")}</label>
-            <input
-              type="date"
-              value={detailView.dateTo}
-              onChange={(e) => detailViewDispatch({ type: "SET", field: "dateTo", value: e.target.value })}
-              className="w-full px-3 py-2 rounded border text-xs sm:text-sm text-theme outline-none cursor-pointer"
-              style={{ backgroundColor: "var(--bg-base)", borderColor: "var(--border-default)" }}
-            />
+        <div className="flex flex-col sm:flex-row items-stretch gap-2 sm:gap-3 pt-3" style={{ borderTop: "1px solid rgba(245,158,11,0.12)" }}>
+          <div className="flex-1 flex items-stretch gap-2">
+            <label
+              className="group relative flex-1 flex items-center gap-2.5 rounded-xl px-3 py-2.5 cursor-pointer border transition-colors"
+              style={{ backgroundColor: "var(--bg-base)", borderColor: detailView.dateFrom ? "var(--accent-primary-border)" : "var(--border-default)" }}
+            >
+              <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style={{ backgroundColor: "var(--accent-subtle)" }}>
+                <Calendar className="w-4 h-4" style={{ color: "var(--accent-primary)" }} />
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="text-[10px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-secondary)" }}>{t("entry.from")}</div>
+                <div className="text-sm font-semibold truncate" style={{ color: detailView.dateFrom ? "var(--text-primary)" : "var(--text-secondary)" }}>
+                  {detailView.dateFrom ? fmtDate(detailView.dateFrom) : "dd/mm/yyyy"}
+                </div>
+              </div>
+              <input
+                ref={fromRef}
+                type="date"
+                value={detailView.dateFrom}
+                onChange={(e) => detailViewDispatch({ type: "SET", field: "dateFrom", value: e.target.value })}
+                onClick={(e) => { try { e.currentTarget.showPicker?.(); } catch {} }}
+                aria-label={t("entry.from")}
+                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+              />
+            </label>
+
+            <div className="hidden sm:flex items-center justify-center px-0.5" style={{ color: "var(--text-secondary)" }}>
+              <ArrowRight className="w-4 h-4" />
+            </div>
+
+            <label
+              className="group relative flex-1 flex items-center gap-2.5 rounded-xl px-3 py-2.5 cursor-pointer border transition-colors"
+              style={{ backgroundColor: "var(--bg-base)", borderColor: detailView.dateTo ? "var(--accent-primary-border)" : "var(--border-default)" }}
+            >
+              <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style={{ backgroundColor: "var(--accent-subtle)" }}>
+                <Calendar className="w-4 h-4" style={{ color: "var(--accent-primary)" }} />
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="text-[10px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-secondary)" }}>{t("entry.to")}</div>
+                <div className="text-sm font-semibold truncate" style={{ color: detailView.dateTo ? "var(--text-primary)" : "var(--text-secondary)" }}>
+                  {detailView.dateTo ? fmtDate(detailView.dateTo) : "dd/mm/yyyy"}
+                </div>
+              </div>
+              <input
+                ref={toRef}
+                type="date"
+                value={detailView.dateTo}
+                onChange={(e) => detailViewDispatch({ type: "SET", field: "dateTo", value: e.target.value })}
+                onClick={(e) => { try { e.currentTarget.showPicker?.(); } catch {} }}
+                aria-label={t("entry.to")}
+                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+              />
+            </label>
           </div>
           {(detailView.dateFrom || detailView.dateTo) && (
             <button
               onClick={() => detailViewDispatch({ type: "RESET_MONTH" })}
               aria-label="Clear date range"
-              className="px-3 py-2 rounded-xl text-xs font-medium transition-colors min-h-[36px] shrink-0"
+              className="flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors shrink-0 min-h-[44px]"
               style={{ backgroundColor: "var(--accent-red-light)", color: "var(--accent-red)", border: "1px solid rgba(239,68,68,0.2)" }}
             >
+              <X className="w-3.5 h-3.5" />
               {t("entry.clearFilter")}
             </button>
           )}
